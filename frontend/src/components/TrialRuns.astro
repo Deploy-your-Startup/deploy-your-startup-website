@@ -1,0 +1,138 @@
+---
+// A line is set up before it produces: six example trial series, one knob at a
+// time. The figures are computed from the runs below, so text and chart agree.
+import Rocket from "./Rocket.astro";
+import { highlight } from "../factory/line";
+
+// One number per run: what it cost in USD. Negative means it stopped without a patch.
+const budget = 5;
+const trials = [
+  { runs: [-4.8, 3.1, -3.4, -5, 1.7, -4.2, -2.6, -4.9, 4, -3.7], mark: "start", title: "The first trial. It’s a mess.",
+    text: "Results all over the place. Most runs end without a test for every scenario.", diff: [" implement:", "   effort: medium"] },
+  { runs: [2.9, -4.6, 3.6, -3.9, 1.9, 4.3, -5, -3.1, 2.4, -4.4], mark: "kept", turned: "instructions", title: "One sentence helps.",
+    text: "The builder now writes the test before the code. More scenarios arrive with proof.", diff: [" implement:", "+  instructions: Write the failing test first."] },
+  { runs: [2.6, 3.4, -4.7, 2.1, 2.9, -3.8, 1.8, 3.2, -4.5, 2.4], mark: "kept", turned: "effort", title: "Thinking longer pays off.",
+    text: "Fewer second rounds, so a run even gets cheaper.", diff: [" implement:", "-  effort: medium", "+  effort: high"] },
+  { runs: [4.6, -5, 4.2, -5, -4.9, 3.9, -5, 4.7, -5, -4.8], mark: "worse", turned: "effort", title: "More of it? Worse.",
+    text: "Now the builder thinks its way through the budget, and runs stop half done. Good to know. Put it back.", diff: [" implement:", "-  effort: high", "+  effort: max"] },
+  { runs: [2.3, 2.9, -4.2, 2, 3.1, 2.5, 1.9, -4.4, 2.7, 2.2], mark: "reverted", turned: "effort", title: "Back to what worked.",
+    text: "Same settings as trial 3, not quite the same result. That’s why you never judge a knob by a single run.", diff: [" implement:", "-  effort: max", "+  effort: high"] },
+  { runs: [1.9, 1.6, 2.1, 1.7, -3.6, 1.8, 1.5, 2, 1.7, 1.6], mark: "kept", turned: "skills", title: "This line can go into series.",
+    text: "The builder reads how tests are written here. The target is met. New kind of work? Run trials again.", diff: [" implement:", "+  skills: [our-test-style]"] },
+].map((trial, index, all) => {
+  const verified = trial.runs.filter(cost => cost > 0).length;
+  const perPatch = trial.runs.reduce((sum, cost) => sum + Math.abs(cost), 0) / verified;
+  return { ...trial, number: index + 1, count: all.length, verified, perPatch: `$${perPatch.toFixed(2)}` };
+});
+const marks: Record<string, string> = { start: "first setup", kept: "kept", worse: "worse", reverted: "put back" };
+
+// A knob has one position per trial: its angle and its value.
+const steady = (angle: number, value: string): [number, string][] => trials.map(() => [angle, value]);
+const knobs: { name: string; positions: [number, string][] }[] = [
+  { name: "stations", positions: steady(30, "9") },
+  { name: "engine", positions: steady(-60, "claude") },
+  { name: "model", positions: steady(-100, "haiku") },
+  { name: "effort", positions: [[-30, "medium"], [-30, "medium"], [45, "high"], [130, "max"], [45, "high"], [45, "high"]] },
+  { name: "instructions", positions: trials.map((_, index) => index ? [60, "test first"] : [-130, "none"]) },
+  { name: "skills", positions: trials.map((_, index) => index === 5 ? [20, "1 skill"] : [-130, "none"]) },
+  { name: "checks", positions: steady(130, "all") },
+  { name: "rounds", positions: steady(0, "3") },
+  { name: "budget", positions: steady(10, `$${budget}`) },
+];
+const switches = trials.map(({ number }) => {
+  const at = `.tune:has(#trial-${number}:checked)`;
+  return `${at} [data-trials]:not([data-trials~="${number}"]){display:none}${at} .knob{--angle:var(--at-${number})}${at} .knob[data-turned~="${number}"]{--ring:var(--turn);color:var(--text)}`;
+}).join("") + ".tune:has(#trial-4:checked) .desk{--turn:var(--red)}";
+const height = (cost: number): string => `${(Math.abs(cost) / 5.6) * 100}%`;
+---
+<section class="tune" id="trials" aria-labelledby="tune-title">
+  <div class="section-head">
+    <h2 id="tune-title">No plant is perfect<br />on day one.</h2>
+    <p>Car makers plan a line, build a trial series, turn one setting, measure and go again. Only then does production start. An AI factory needs the same. <strong>That’s what the knobs are for.</strong></p>
+  </div>
+
+  <div class="trials">
+    <div class="chart-head">
+      <p><b>What each trial run cost, and how many of ten were verified</b> <span class="example">Example with invented numbers</span></p>
+      <p class="legend"><span><i class="run" />verified patch</span><span><i class="run stopped" />stopped without one</span></p>
+    </div>
+    <div class="chart" id="trial-chart" role="radiogroup" aria-label="Trial series">
+      <div class="scale" aria-hidden="true"><span style={`bottom:${height(budget)}`}>${budget}<em> budget</em></span><span style={`bottom:${height(2.5)}`}>$2.50</span><span style="bottom:0">$0</span></div>
+      <div class="grid-lines" aria-hidden="true"><i style={`bottom:${height(budget)}`} /><i class="target" style={`height:${height(2.5)}`}><span>your target: under $2.50 per patch</span></i></div>
+      {trials.map(trial => <label class="trial" data-mark={trial.mark}>
+        <input type="radio" name="trial" id={`trial-${trial.number}`} checked={trial.number === trial.count} aria-label={`Trial ${trial.number}, ${trial.verified} of ${trial.runs.length} runs verified, ${marks[trial.mark]}`} />
+        <span class="plot" aria-hidden="true">{trial.runs.map((cost, index) => <i class:list={["run", { stopped: cost < 0 }]} style={`--i:${index};bottom:${height(cost)}`} title={`Run ${trial.number * 10 - 9 + index}: $${Math.abs(cost).toFixed(2)}, ${cost > 0 ? "verified patch" : "stopped"}`} />)}</span>
+        <span class="score"><small>Trial {trial.number}</small><b>{trial.verified}<em>/{trial.runs.length}</em></b><small class="mark">{marks[trial.mark]}</small></span>
+      </label>)}
+      <div class="series" aria-hidden="true"><span class="plot"><Rocket /></span><span class="score"><small>Then</small><b>series</b></span></div>
+    </div>
+
+    <div class="desk">
+      <div class="change">
+        {trials.map(trial => <div data-trials={String(trial.number)}>
+          <pre class="diff" aria-label={`Change before trial ${trial.number}`}>{trial.diff.map(line => <span class="line" data-diff={line[0]}><span>{line[0]}</span><span set:html={highlight(line.slice(1))} /></span>)}</pre>
+          <h3>{trial.title}</h3>
+          <p>{trial.text}</p>
+          <dl><div><dt>Verified</dt><dd>{trial.verified} of {trial.runs.length}</dd></div><div><dt>Cost per verified patch</dt><dd>{trial.perPatch}</dd></div></dl>
+        </div>)}
+      </div>
+      <div class="panel">
+        <ul class="knobs" aria-label="Knobs of the line">
+          {knobs.map(knob => <li class="knob" data-turned={trials.filter(trial => trial.turned === knob.name).map(trial => trial.number).join(" ")} style={knob.positions.map(([angle], index) => `--at-${index + 1}:${angle}deg`).join(";")}>
+            <svg viewBox="-40 -40 80 80" aria-hidden="true" focusable="false"><path class="travel" d="M-24 24A34 34 0 1 1 24 24" /><circle r="24" /><path class="pointer" d="M0 -10V-21" /></svg>
+            <b>{knob.name}</b>
+            {[...new Set(knob.positions.map(([, value]) => value))].map(value => <span data-trials={knob.positions.flatMap(([, at], index) => at === value ? [index + 1] : []).join(" ")}>{value}</span>)}
+          </li>)}
+          <li class="play"><button id="trials-play" type="button" hidden><svg viewBox="-40 -40 80 80" aria-hidden="true" focusable="false"><circle r="31" /><path class="go" d="M-8 -13L14 0L-8 13Z" /><path class="pause" d="M-11 -12h7v24h-7zM4 -12h7v24h-7z" /></svg><b>Run the trials</b></button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <ol class="loop">
+    <li><h3>Turn one knob.</h3><p>Each one is a line in a file you own. Turn two at once and you won’t know which one helped.</p></li>
+    <li><h3>Measure every run.</h3><p>The Factory records settings, rounds, time and cost. If nobody measured it, the report says unknown. Never zero.</p></li>
+    <li><h3>Keep it or put it back.</h3><p>It compares runs by their settings. You decide what stays and when the line is ready. No number of trials guarantees that.</p></li>
+  </ol>
+</section>
+<style is:inline set:html={switches}></style>
+
+<style is:global>
+  .ai-factory .trials { margin-top: 3.5rem; }
+  .tune .chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem 2rem; margin-bottom: 1rem; color: var(--muted); font-size: .9rem; } .tune .chart-head b { margin-right: .7rem; color: var(--text); font-weight: 600; }
+  .tune .example { color: var(--yellow); }
+  .tune .legend { display: flex; gap: 1.5rem; } .tune .legend span { display: flex; align-items: center; gap: .6rem; } .tune .legend .run { position: static; margin: 0; }
+  .tune .chart { --plot: 19rem; position: relative; display: grid; grid-template-columns: 3.4rem repeat(6, minmax(0, 1fr)) minmax(0, .72fr); touch-action: pan-y; user-select: none; }
+  .tune .scale { position: relative; height: var(--plot); color: var(--muted); font: .7rem "JetBrains Mono", monospace; } .tune .scale span { position: absolute; left: 0; white-space: nowrap; transform: translateY(50%); } .tune .scale em { display: none; }
+  .tune .grid-lines { position: absolute; inset: 0 0 auto 3.4rem; height: var(--plot); border-bottom: 1px solid #43484f; pointer-events: none; } .tune .grid-lines i { position: absolute; inset-inline: 0; border-top: 1px dashed #3a3e44; }
+  .tune .grid-lines .target { bottom: 0; border-top: 1px solid #64dba066; background: #64dba012; } .tune .target span { position: absolute; left: .7rem; bottom: .4rem; color: var(--green); font: normal .72rem "JetBrains Mono", monospace; }
+  .tune .trial { position: relative; cursor: pointer; border-radius: 10px; transition: background .2s; } .tune .trial input { position: absolute; opacity: 0; }
+  .tune .trial:hover { background: #ffffff08; } .tune .trial:has(:checked) { background: #a9c5df1c; box-shadow: inset 0 0 0 1px #a9c5df66; } .tune .trial[data-mark="worse"]:has(:checked) { background: #f1868318; box-shadow: inset 0 0 0 1px #f1868366; }
+  .tune .trial:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .tune .plot { position: relative; display: block; height: var(--plot); margin-inline: 8%; }
+  .tune .run { position: absolute; left: calc((var(--i) + .5) * 10%); width: 11px; height: 11px; margin: 0 0 -5.5px -5.5px; border-radius: 50%; background: #d5dae0; transition: opacity .35s, transform .45s cubic-bezier(.2,.9,.25,1.2); transition-delay: calc(var(--i, 0) * 45ms); }
+  .tune .run.stopped { border-radius: 0; background: var(--red); clip-path: polygon(18% 0, 50% 32%, 82% 0, 100% 18%, 68% 50%, 100% 82%, 82% 100%, 50% 68%, 18% 100%, 0 82%, 32% 50%, 0 18%); }
+  .tune .trial:has(:checked) ~ .trial .run { opacity: 0; transform: translateY(-26px); transition-delay: 0s; } .tune .trial:has(:checked) ~ .trial .score { opacity: .5; } .tune .trial:has(:checked) ~ .trial :is(.score b, .mark) { visibility: hidden; }
+  .tune .score { display: grid; justify-items: center; padding: .9rem .2rem 1rem; text-align: center; transition: opacity .3s; } .tune .score small { color: var(--muted); font-size: .8rem; } .tune .score b { font-size: 1.9rem; font-weight: 800; letter-spacing: -.05em; line-height: 1.25; } .tune .score em { color: var(--muted); font-style: normal; font-weight: 400; font-size: .6em; letter-spacing: 0; }
+  .tune [data-mark="worse"] .mark { color: var(--red); }
+  .tune .series { color: #565b62; transition: color .4s; } .tune .series .plot { display: grid; place-items: end center; } .tune .series svg { width: min(5.4rem, 100%); transition: transform 1.2s cubic-bezier(.3,.8,.3,1); } .tune .series small { color: inherit; } .tune .series .score b { font-size: 1.3rem; line-height: 1.83; }
+  .tune:has(#trial-6:checked) .series { color: var(--text); } .tune:has(#trial-6:checked) .series svg { transform: translateY(-3.4rem); }
+
+  .tune .desk { --turn: var(--yellow); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: 1.4rem; border: 1px solid #3a3e44; border-radius: 14px; background: #1b1d20; }
+  .tune .change { padding: clamp(1.2rem, 2.4vw, 2.2rem); } .tune .change > div { display: flex; flex-direction: column; min-height: 100%; } .tune .change h3 { margin-top: 1.5rem; font-size: 1.9rem; font-weight: 800; letter-spacing: -.045em; line-height: 1.1; } .tune .change p { margin: .7rem 0 1.4rem; color: #bcc0c6; line-height: 1.6; text-wrap: pretty; }
+  .tune .diff { min-height: 5.7rem; flex: none; padding: .7rem 0; border-radius: 8px; background: #0e0f11; white-space: pre; overflow-x: auto; overflow-wrap: normal; color: #c3c7cd; font: .78rem/1.8 "JetBrains Mono", monospace; } .tune .diff .line { transition: none; } .tune .diff [data-diff="+"] { background: #64dba01f; } .tune .diff [data-diff="-"] { background: #f186831f; }
+  .tune dl { display: flex; gap: 2.4rem; margin-top: auto; } .tune dt { color: var(--muted); font-size: .82rem; } .tune dd { margin-top: .15rem; font-size: 1.35rem; font-weight: 600; letter-spacing: -.03em; }
+  .tune .panel { display: grid; align-items: center; padding: clamp(1.2rem, 2.4vw, 2.2rem); border-left: 1px solid var(--line); }
+  .tune .knobs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.5rem .5rem; list-style: none; }
+  .tune .knob { --ring: #43484f; display: grid; justify-items: center; color: var(--muted); text-align: center; transition: color .3s; } .tune .knob svg { width: 5rem; margin-bottom: .35rem; overflow: visible; } .tune .knob b { font-size: .84rem; font-weight: 600; } .tune .knob span { font: .74rem/1.6 "JetBrains Mono", monospace; }
+  .tune .knob circle { fill: #34383e; stroke: #4c5158; } .tune .travel { fill: none; stroke: var(--ring); stroke-width: 4; stroke-linecap: round; transition: stroke .3s; } .tune .pointer { stroke: #eceef0; stroke-width: 4; stroke-linecap: round; transform: rotate(var(--angle)); transition: transform .7s cubic-bezier(.3,1.5,.5,1); }
+  .tune .play button:not([hidden]) { display: grid; justify-items: center; width: 100%; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; } .tune .play svg { width: 5rem; margin-bottom: .35rem; } .tune .play b { font-size: .84rem; font-weight: 600; } .tune .play circle { fill: #d94843; transition: fill .2s; } .tune .play :hover circle { fill: #c33c38; } .tune .play path { fill: #fff; } .tune .play .pause, .tune .is-playing .go { display: none; } .tune .play .is-playing .pause { display: inline; }
+
+  @media (max-width: 860px) {
+    .ai-factory .trials { margin-top: 2.2rem; } .tune .chart-head b { display: block; } .tune .legend { gap: 1rem; font-size: .8rem; }
+    .tune .chart { --plot: 15rem; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-inline: -.5rem; } .tune .scale { position: absolute; z-index: 1; inset: 0 auto auto .2rem; font-size: .6rem; pointer-events: none; } .tune .scale span { transform: translateY(-2px); } .tune .scale em { display: inline; font-style: normal; } .tune .scale span:last-child { display: none; } .tune .target span { left: .2rem; font-size: .62rem; } .tune .grid-lines { inset-inline: 0; } .tune .series { display: none; }
+    .tune .plot { margin-inline: 3px; } .tune .run { width: 7px; height: 7px; margin: 0 0 -3.5px -3.5px; } .tune .legend .run { width: 9px; height: 9px; }
+    .tune .score { padding-inline: 0; } .tune .score small { font-size: .66rem; } .tune .score b { font-size: 1.25rem; }
+    .tune .desk { grid-template-columns: minmax(0, 1fr); } .tune .change { min-height: 24rem; display: grid; } .tune .panel { border-left: 0; border-top: 1px solid var(--line); } .tune .knob svg { width: 3.4rem; } .tune .knobs { gap: 1rem .2rem; } .tune .knob b { font-size: .68rem; } .tune .knob span { font-size: .64rem; } .tune .diff { font-size: .7rem; } .tune .play svg { width: 3.4rem; } .tune .play b { font-size: .68rem; } .tune .example { font-size: .8rem; }
+  }
+</style>

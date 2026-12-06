@@ -175,6 +175,49 @@ function startWorkbench(): void {
   form.reset();
 }
 
+// The trial series are radio buttons, so selecting one needs no script. This adds
+// playing them one after the other and dragging across the chart.
+function startTrials(): void {
+  const chart = document.querySelector<HTMLElement>("#trial-chart");
+  const play = document.querySelector<HTMLButtonElement>("#trials-play");
+  if (!chart || !play) return;
+  const trials = [...chart.querySelectorAll<HTMLInputElement>("input")];
+  let timer: number | undefined;
+  let isPlaying = false;
+
+  function setPlaying(value: boolean): void {
+    isPlaying = value;
+    play!.classList.toggle("is-playing", value);
+    play!.querySelector("b")!.textContent = value ? "Pause" : "Run the trials";
+  }
+  function stop(): void {
+    clearTimeout(timer);
+    setPlaying(false);
+  }
+  function show(index: number): void {
+    trials[index].checked = true;
+    if (index + 1 < trials.length) timer = window.setTimeout(() => show(index + 1), 3200);
+    else stop();
+  }
+
+  play.addEventListener("click", () => {
+    if (isPlaying) return stop();
+    const selected = trials.findIndex(trial => trial.checked);
+    setPlaying(true);
+    show(selected + 1 < trials.length ? selected + 1 : 0);
+  });
+  chart.addEventListener("input", stop);
+  chart.addEventListener("pointermove", event => {
+    if (!event.buttons) return;
+    const trial = document.elementFromPoint(event.clientX, event.clientY)?.closest(".trial")?.querySelector("input");
+    if (!trial || trial.checked) return;
+    stop();
+    trial.checked = true;
+  });
+  play.hidden = false;
+}
+
 startHero();
 startStory();
 startWorkbench();
+startTrials();
