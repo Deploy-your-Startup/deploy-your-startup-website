@@ -117,15 +117,24 @@ remain enabled.
 
 `/ai-factory` presents the unreleased `factory.yaml` line as coming soon.
 
-- Rendered-page integration: the coming-soon and planned labels, no sign-up form,
-  one hall station per station in the file and the links from the homepage and the
-  Factory overview.
+- Rendered-page integration: the coming-soon and example labels, no sign-up form,
+  one hall station per station in the file, the answers of each example startup and
+  the links from the homepage and the Factory overview.
 - Browser E2E: the scroll story at 1440px and 390px without horizontal overflow;
   changing stations, models and rounds updates file and hall; removing the
   approval or every review is refused; one round ends in a stop; reduced motion;
   readable content without JavaScript.
+- Browser E2E, startup interface: plugging in another startup changes its file and
+  commands but not `factory.yaml`, at 1440px and 375px; a connection selected by
+  keyboard lights up in both files; a startup without tests is refused; switching
+  works without JavaScript.
+- Browser E2E, trial series: the worse trial and the knob put back after it, by
+  pointer and keyboard at 1440px and 375px; playing, pausing and dragging; selecting
+  a trial without JavaScript. The runs are invented, the page computes the figures
+  from them.
 - Status: covered by `frontend/tests/landing.test.mjs` and
   `e2e_tests/tests/ai-factory.spec.ts`. The page does not run the Factory. Its
   files and refusal messages were compared once with the Factory's validator for
-  every combination of stations. Repeat that when the `factory.yaml` format or
-  `frontend/src/factory/hall.mjs` changes.
+  every combination of stations, and the example startups once with its interface
+  reader. Repeat that when the format of `factory.yaml` or `startup-interface.yaml`
+  or `frontend/src/factory/hall.mjs` changes.

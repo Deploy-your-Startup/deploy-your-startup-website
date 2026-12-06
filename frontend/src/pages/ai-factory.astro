@@ -2,6 +2,8 @@
 import "../styles/global.css";
 import "../factory/hall.css";
 import BrandMark from "../components/BrandMark.astro";
+import StartupInterface from "../components/StartupInterface.astro";
+import TrialRuns from "../components/TrialRuns.astro";
 import { drawHall, exampleVisits, highlight, html, models, standardLine, toFrames, toYaml } from "../factory/line";
 import { renderFactoryFloor } from "../factory/hall.mjs";
 
@@ -25,11 +27,6 @@ const steps = [
   { id: "review", frame: 8, title: "Nobody grades their own work.", text: "Another model reads the patch, your rules and the test evidence. Findings would send it back, too.", code: snippet("review", /model|passed|findings/) },
   { id: "handoff", frame: 9, title: "Now it flies.", text: "You get a verified patch with its proof attached. You open the pull request. You merge.", code: snippet("handoff", /uses|label/) },
 ];
-
-const run = [
-  { name: "Round 1", visits: [["Build", 44, "passed"], ["Checks", 12, "failed"], ["Rework", 2, "retry"]] },
-  { name: "Round 2", visits: [["Build", 23, "passed"], ["Checks", 13, "passed"], ["Review", 19, "passed"]] },
-] as const;
 
 const lit = (states: string): string[] => [...states].map(state => ({ p: "passed", r: "running", w: "waiting" })[state] ?? "pending");
 const skyline = renderFactoryFloor([
@@ -133,21 +130,9 @@ const skyline = renderFactoryFloor([
         <p class="aside">A prompt can be ignored. A line can’t: the Factory only builds an approved brief and only hands off a reviewed patch.</p>
       </section>
 
-      <section class="tune" aria-labelledby="tune-title">
-        <div class="section-head">
-          <h2 id="tune-title">Stop guessing.<br />Turn a knob.</h2>
-          <p>Every station records what came in, what went out, how long it took and what it cost. If nobody measured it, the report says unknown. Never zero.</p>
-        </div>
-        <figure class="tape">
-          {run.map(round => <div class="tape-round"><span>{round.name}</span><ol>{round.visits.map(([name, share, state]) => <li data-state={state} style={`flex-grow:${share}`}><b>{name}</b></li>)}</ol></div>)}
-          <figcaption>Illustration of one run. A longer block took more time. Red is a failed check, yellow the way back.</figcaption>
-        </figure>
-        <ol class="loop">
-          <li><h3>See</h3><p>Find the station that eats the time, the money or the second round.</p></li>
-          <li><h3>Turn</h3><p>Another model, one more station, fewer rounds. Each one is a small diff in a file you own.</p></li>
-          <li><h3>Compare <em>planned next</em></h3><p>Put runs before and after the change side by side. Then keep it or revert it.</p></li>
-        </ol>
-      </section>
+      <StartupInterface />
+
+      <TrialRuns />
 
       <section class="vision" aria-labelledby="vision-title">
         <div class="section-head">
@@ -230,7 +215,7 @@ const skyline = renderFactoryFloor([
   .ai-factory .snippet { max-width: 30rem; margin-top: 1.6rem; padding: .9rem 0; border-left: 2px solid #3a4550; white-space: pre; overflow-x: auto; overflow-wrap: normal; color: #a4a9b0; font-size: .74rem; }
   .ai-factory #step-verify h3 { color: var(--red); } .ai-factory #step-approve h3 { color: var(--yellow); } .ai-factory #step-handoff h3 { color: var(--green); }
 
-  .ai-factory :is(.bench, .tune, .vision) { max-width: 1600px; margin-inline: auto; padding: clamp(6rem, 17vh, 12rem) var(--gutter) 0; }
+  .ai-factory :is(.bench, .plug, .tune, .vision) { max-width: 1600px; margin-inline: auto; padding: clamp(6rem, 17vh, 12rem) var(--gutter) 0; }
   .ai-factory .section-head { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.5rem clamp(2rem, 6vw, 6rem); align-items: end; }
   .ai-factory .bench-grid { display: grid; grid-template-columns: 15rem minmax(0, 1fr) minmax(0, 19rem); gap: clamp(1rem, 2vw, 2rem); align-items: center; margin-top: 3.5rem; }
   .ai-factory form:not([hidden]) { display: grid; gap: 1.6rem; }
@@ -249,16 +234,8 @@ const skyline = renderFactoryFloor([
   .ai-factory .hall-canvas { transition: filter .4s, opacity .4s; } .ai-factory .is-refused { filter: grayscale(1) brightness(.6); }
   .ai-factory .aside { max-width: 47rem; margin: 3.5rem auto 0; text-align: center; font-size: clamp(1.2rem, 1.9vw, 1.6rem); line-height: 1.5; letter-spacing: -.02em; text-wrap: balance; }
 
-  .ai-factory .tape { margin-top: 4rem; } .ai-factory .tape-round { display: grid; grid-template-columns: 6rem 1fr; align-items: center; margin-bottom: .7rem; }
-  .ai-factory .tape-round > span { color: var(--muted); font: .78rem "JetBrains Mono", monospace; }
-  .ai-factory .tape ol { display: flex; gap: 4px; list-style: none; }
-  .ai-factory .tape li { flex: 1 1 0; min-width: 0; height: 5rem; padding: .8rem; border-radius: 6px; background: #b7bdc5; color: #1d1f22; font-size: .9rem; overflow: hidden; }
-  .ai-factory .tape li[data-state="failed"] { background: var(--red); } .ai-factory .tape li[data-state="retry"] { background: var(--yellow); } .ai-factory .tape li[data-state="retry"] b { display: none; }
-  .ai-factory .tape-round:nth-child(2) ol { width: 95%; }
-  .ai-factory figcaption { margin: 1rem 0 0 6rem; color: var(--muted); font-size: .85rem; }
   .ai-factory .loop { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.5rem, 4vw, 4rem); margin-top: 4rem; list-style: none; }
-  .ai-factory .loop h3 { font-size: 2rem; font-weight: 800; letter-spacing: -.05em; } .ai-factory .loop p { margin-top: .7rem; color: var(--muted); line-height: 1.65; }
-  .ai-factory .loop em { margin-left: .5rem; color: var(--yellow); font: 400 .75rem "JetBrains Mono", monospace; letter-spacing: 0; vertical-align: middle; }
+  .ai-factory .loop h3 { font-size: 1.6rem; font-weight: 800; letter-spacing: -.05em; } .ai-factory .loop p { margin-top: .7rem; color: var(--muted); line-height: 1.65; }
 
   .ai-factory .skyline { margin-top: 2rem; } .ai-factory .campus-svg { width: 100%; }
   .ai-factory .finale { margin-top: 4rem; padding: clamp(5rem, 14vh, 9rem) var(--gutter); text-align: center; background: radial-gradient(ellipse 60% 90% at 50% 100%, #d9484330, transparent); }
@@ -278,6 +255,5 @@ const skyline = renderFactoryFloor([
     .ai-factory .story-hall { z-index: 2; height: auto; margin-inline: calc(var(--gutter) * -1); padding: 1rem 0 .9rem; gap: .6rem; background: #131416; box-shadow: 0 18px 24px #131416; }
     .ai-factory .steps li { justify-content: flex-start; min-height: 74vh; padding-top: 3rem; scroll-margin-top: 45vh; }
     .ai-factory .bench-hall { order: -1; } .ai-factory .bench-grid { margin-top: 2rem; }
-    .ai-factory .tape-round { grid-template-columns: 1fr; gap: .4rem; } .ai-factory figcaption { margin-left: 0; } .ai-factory .tape li { padding: .8rem .5rem; font-size: .75rem; }
   }
 </style>
