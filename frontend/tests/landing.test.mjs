@@ -99,3 +99,25 @@ test("GIVEN the production site WHEN Astro builds THEN Pages receives its HTTPS 
   assert.match(headers, /^\/\*\n\s+Strict-Transport-Security: max-age=86400$/m);
   assert.match(headers, /Content-Security-Policy: .*frame-ancestors 'none'/);
 });
+
+test("GIVEN an unreleased Factory line WHEN the site builds THEN its page is announced as coming soon and draws the file it shows", () => {
+  // GIVEN the real site, WHEN its production build renders the pages.
+  execFileSync("npm", ["run", "build"], { cwd: new URL("../", import.meta.url), stdio: "pipe" });
+  const page = readFileSync(new URL("../dist/ai-factory/index.html", import.meta.url), "utf8");
+  const visible = page.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, "");
+
+  // THEN nobody takes it for a released feature, and planned parts are marked.
+  assert.match(visible, /Coming soon/);
+  assert.match(visible, /We’re testing it before we open the doors/);
+  assert.match(visible, /Compare planned next/);
+  assert.doesNotMatch(page, /<input[^>]+type="email"/);
+  // THEN every station of the file stands in the hall.
+  const file = page.match(/<pre id="hero-yaml"[\s\S]*?<\/pre>/)?.[0] ?? "";
+  const hall = page.match(/id="hero-hall"[\s\S]*?data-pallet/)?.[0] ?? "";
+  const stations = new Set([...file.matchAll(/data-yaml="([a-z-]+)"/g)].map(([, id]) => id));
+  assert.equal(stations.size, 9);
+  assert.equal(hall.match(/data-site="/g)?.length, stations.size);
+  for (const path of ["index.html", "factory/index.html"]) {
+    assert.match(readFileSync(new URL(`../dist/${path}`, import.meta.url), "utf8"), /href="\/ai-factory"/);
+  }
+});

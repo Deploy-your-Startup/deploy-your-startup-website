@@ -1,0 +1,283 @@
+---
+import "../styles/global.css";
+import "../factory/hall.css";
+import BrandMark from "../components/BrandMark.astro";
+import { drawHall, exampleVisits, highlight, html, models, standardLine, toFrames, toYaml } from "../factory/line";
+import { renderFactoryFloor } from "../factory/hall.mjs";
+
+const yaml = toYaml(standardLine);
+const frames = toFrames(exampleVisits(standardLine));
+const firstHall = drawHall(standardLine, undefined, id => `#step-${id}`);
+const finishedHall = drawHall(standardLine, frames.at(-1), id => `#step-${id}`);
+const benchHall = drawHall(standardLine, undefined, () => "#bench-yaml");
+const snippet = (station: string, pattern: RegExp): string[] =>
+  [`${station}:`, ...yaml.filter(line => line.station === station && (/^ +on:$/.test(line.text) || pattern.test(line.text))).map(line => line.text.slice(6))];
+
+// frame is the visit of the example run that the hall shows next to the step.
+const steps = [
+  { id: "prepare", frame: 0, title: "It starts with what you want.", text: "A brief and a few scenarios: given this, when that, then this. Both are pinned before anyone starts, so the goal can’t drift.", code: snippet("prepare", /uses|ready/) },
+  { id: "plan-review", frame: 1, title: "The plan gets questioned first.", text: "A model reads the brief and looks for gaps while a fix is still one sentence long.", code: snippet("plan-review", /crew|model|findings/) },
+  { id: "approve", frame: 2, title: "Then the line stops. For you.", text: "The lamp turns yellow and stays yellow. No code gets written until you say yes.", code: snippet("approve", /crew|approved/) },
+  { id: "implement", frame: 3, title: "An agent goes to work.", text: "It builds in a sandbox, on a copy of your code. What moves down the belt is a patch.", code: snippet("implement", /crew|model|patched/) },
+  { id: "verify", frame: 4, title: "“Done” is not proof.", text: "Your checks run on a clean copy, and every scenario needs a test that passed. One is missing. Red lamp.", code: snippet("verify", /crew|failed/) },
+  { id: "rework", frame: 5, title: "So it goes back. With evidence.", text: "The builder gets the exact failure instead of a vague “try again”. You set how many rounds it has.", code: snippet("rework", /retry|exhausted/) },
+  { id: "verify-again", frame: 7, title: "Round two holds.", text: "Same checks, another clean copy. This time every scenario has its proof.", code: snippet("verify", /crew|passed/) },
+  { id: "review", frame: 8, title: "Nobody grades their own work.", text: "Another model reads the patch, your rules and the test evidence. Findings would send it back, too.", code: snippet("review", /model|passed|findings/) },
+  { id: "handoff", frame: 9, title: "Now it flies.", text: "You get a verified patch with its proof attached. You open the pull request. You merge.", code: snippet("handoff", /uses|label/) },
+];
+
+const run = [
+  { name: "Round 1", visits: [["Build", 44, "passed"], ["Checks", 12, "failed"], ["Rework", 2, "retry"]] },
+  { name: "Round 2", visits: [["Build", 23, "passed"], ["Checks", 13, "passed"], ["Review", 19, "passed"]] },
+] as const;
+
+const lit = (states: string): string[] => [...states].map(state => ({ p: "passed", r: "running", w: "waiting" })[state] ?? "pending");
+const skyline = renderFactoryFloor([
+  { label: "Discovery", status: "passed", statusLabel: "3 new ideas", stations: lit("pppp") },
+  { label: "Corner café", status: "running", statusLabel: "Building", stations: lit("ppprooo") },
+  { label: "Plant swap", status: "waiting", statusLabel: "Waits for you", stations: lit("ppwoooo") },
+  { label: "Quiz night", status: "running", statusLabel: "Round 2", stations: lit("pppproo") },
+  { label: "Tiny invoices", status: "passed", statusLabel: "Patch ready", stations: lit("ppppppp") },
+  { label: "Your next idea", status: "setup", statusLabel: "Plot reserved", stations: lit("ooooooo") },
+].map(workshop => ({ ...workshop, href: "#" })), { html, title: "One file each" })
+  // The drawing links to run reports in the Factory. Here it is a picture.
+  .replaceAll("<a ", "<g ").replaceAll("</a>", "</g>").replaceAll(' href="#"', "").replace(/ role="group" aria-label="[^"]*"/, "");
+---
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <title>Write your own AI factory — Deploy Your Startup</title>
+    <meta name="description" content="Coming soon: describe your AI factory in one factory.yaml. Who plans, who builds, what counts as proof and where you decide. The Factory runs the file and draws it." />
+    <meta property="og:title" content="Everyone talks about AI factories. Write one." />
+    <meta property="og:description" content="One factory.yaml. The Factory runs it and draws it. Coming soon." />
+  </head>
+  <body class="ai-factory">
+    <header class="top">
+      <a class="brand" href="/" aria-label="Deploy Your Startup home"><span class="brand-symbol"><BrandMark /></span><span>deploy your<strong>startup</strong></span></a>
+      <nav aria-label="Main navigation"><a href="/factory">The Factory</a><a href="/get-started">Get started <span aria-hidden="true">↗</span></a></nav>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="soon"><i aria-hidden="true"></i>Coming soon</p>
+        <h1 id="hero-title"><span>Everyone talks about AI factories.</span> Write one.</h1>
+        <p class="lead">One file says who plans, who builds, what counts as proof and where you decide. The Factory runs that file. <strong>And draws it.</strong></p>
+        <div class="stage">
+          <div class="file">
+            <p class="file-name"><span>factory.yaml</span><span>you write this</span></p>
+            <pre id="hero-yaml" class="code" tabindex="0" aria-label="Example factory.yaml">{yaml.map(line => <span class="line" data-yaml={line.station} set:html={highlight(line.text) || " "} />)}</pre>
+          </div>
+          <div class="hall" role="group" aria-label="The factory hall drawn from this file">
+            <div class="hall-canvas" id="hero-hall" style={`--scene-ratio:${firstHall.ratio}`}><div class="hall-camera" set:html={firstHall.markup} /></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="story" aria-labelledby="story-title">
+        <div class="story-head">
+          <h2 id="story-title">Follow one change down the line.</h2>
+          <p>It will fail once. That’s the point.</p>
+        </div>
+        <div class="story-grid">
+          <div class="story-hall" aria-hidden="true">
+            <div class="hall-window"><div class="hall-canvas" id="story-hall" inert style={`--scene-ratio:${finishedHall.ratio}`}><div class="hall-camera" set:html={finishedHall.markup} /></div></div>
+            <p id="story-status" class="status" data-state="passed">handoff · lift-off</p>
+          </div>
+          <ol class="steps">
+            {steps.map(step => <li id={`step-${step.id}`} data-frame={step.frame}>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+              <pre class="snippet"><code>{step.code.map(line => <span class="line" set:html={highlight(line)} />)}</code></pre>
+            </li>)}
+          </ol>
+        </div>
+      </section>
+
+      <section class="bench" id="write" aria-labelledby="bench-title">
+        <div class="section-head">
+          <h2 id="bench-title">Change the file.<br />The factory follows.</h2>
+          <p>This is the Factory’s own hall renderer, running in your browser. Add a station, pick a model, send a rocket. <strong>And go on, try to remove yourself.</strong></p>
+        </div>
+        <div class="bench-grid">
+          <form id="workbench" hidden aria-label="Change the factory">
+            <fieldset>
+              <legend>Stations</legend>
+              <label><input type="checkbox" name="planReview" checked /><span>Plan review</span></label>
+              <label><input type="checkbox" name="approval" checked /><span>Your approval</span></label>
+              <label><input type="checkbox" name="review" checked /><span>Code review</span></label>
+              <label><input type="checkbox" name="secondReview" /><span>Second opinion</span></label>
+            </fieldset>
+            <fieldset>
+              <legend>Knobs</legend>
+              <label><span>Builder</span><select name="builder">{models.map(model => <option selected={model === standardLine.builder}>{model}</option>)}</select></label>
+              <label><span>Reviewer</span><select name="reviewer">{models.map(model => <option selected={model === standardLine.reviewer}>{model}</option>)}</select></label>
+              <label><span>Rounds</span><select name="maxRounds">{[1, 2, 3, 4, 5].map(value => <option selected={value === standardLine.maxRounds}>{value}</option>)}</select></label>
+              <label><span>Budget in USD</span><select name="costUsd">{[2, 5, 10, 25].map(value => <option selected={value === standardLine.costUsd}>{value}</option>)}</select></label>
+            </fieldset>
+            <button id="bench-run" type="submit">Send a rocket</button>
+          </form>
+          <div class="hall bench-hall" role="group" aria-label="Your factory hall">
+            <div class="hall-canvas" id="bench-hall" style={`--scene-ratio:${benchHall.ratio}`}><div class="hall-camera" set:html={benchHall.markup} /></div>
+            <p id="bench-verdict" class="status" role="status" data-state="passed">Valid line. Ready to run.</p>
+          </div>
+          <div class="file">
+            <p class="file-name"><span>factory.yaml</span><span>live</span></p>
+            <pre id="bench-yaml" class="code" tabindex="0" aria-label="Your factory.yaml">{yaml.map(line => <span class="line" data-yaml={line.station} set:html={highlight(line.text) || " "} />)}</pre>
+          </div>
+        </div>
+        <p class="aside">A prompt can be ignored. A line can’t: the Factory only builds an approved brief and only hands off a reviewed patch.</p>
+      </section>
+
+      <section class="tune" aria-labelledby="tune-title">
+        <div class="section-head">
+          <h2 id="tune-title">Stop guessing.<br />Turn a knob.</h2>
+          <p>Every station records what came in, what went out, how long it took and what it cost. If nobody measured it, the report says unknown. Never zero.</p>
+        </div>
+        <figure class="tape">
+          {run.map(round => <div class="tape-round"><span>{round.name}</span><ol>{round.visits.map(([name, share, state]) => <li data-state={state} style={`flex-grow:${share}`}><b>{name}</b></li>)}</ol></div>)}
+          <figcaption>Illustration of one run. A longer block took more time. Red is a failed check, yellow the way back.</figcaption>
+        </figure>
+        <ol class="loop">
+          <li><h3>See</h3><p>Find the station that eats the time, the money or the second round.</p></li>
+          <li><h3>Turn</h3><p>Another model, one more station, fewer rounds. Each one is a small diff in a file you own.</p></li>
+          <li><h3>Compare <em>planned next</em></h3><p>Put runs before and after the change side by side. Then keep it or revert it.</p></li>
+        </ol>
+      </section>
+
+      <section class="vision" aria-labelledby="vision-title">
+        <div class="section-head">
+          <h2 id="vision-title">One file per startup.<br />One skyline for all of them.</h2>
+          <p>How your agents work belongs next to the code they write: versioned, reviewed and yours. Improve the line once, then build the next idea on it.</p>
+        </div>
+        <div class="skyline" aria-hidden="true" set:html={skyline} />
+      </section>
+
+      <section class="finale" aria-labelledby="finale-title">
+        <h2 id="finale-title">Coming soon.</h2>
+        <p>The line is built. We’re testing it before we open the doors.</p>
+        <div class="actions"><a class="primary" href="https://github.com/Deploy-your-Startup/startup-factory-template">Follow along on GitHub <span aria-hidden="true">↗</span></a><a href="/get-started">Start with the CLI today</a></div>
+      </section>
+    </main>
+    <footer><a href="/">deploy-your-startup.com</a><a href="/faq">FAQ</a></footer>
+    <script>import "../factory/page";</script>
+  </body>
+</html>
+
+<style is:global>
+  body.ai-factory { --accent: #a9c5df; --accent-2: #a9c5df; --text: #eceef0; --muted: #a4a9b0; --green: #64dba0; --yellow: #f4c572; --red: #f18683; --line: #2c2f34; --gutter: clamp(1.25rem, 4vw, 4rem); display: block; padding: 0; background: #131416; color: var(--text); }
+  .ai-factory :is(h1, h2, h3) { background: none; -webkit-text-fill-color: currentColor; margin: 0; text-wrap: balance; }
+  .ai-factory h2 { font-size: clamp(2.3rem, 5.6vw, 5rem); font-weight: 800; letter-spacing: -.055em; line-height: 1; }
+  .ai-factory :is(.lead, .section-head p, .story-head p) { color: var(--muted); font-size: clamp(1rem, 1.25vw, 1.2rem); line-height: 1.65; text-wrap: pretty; }
+  .ai-factory strong { color: var(--text); font-weight: 600; }
+  .ai-factory .top { display: flex; justify-content: space-between; align-items: center; padding: 1.4rem var(--gutter); }
+  .ai-factory .brand { display: flex; align-items: center; gap: .65rem; text-decoration: none; color: var(--muted); font-size: .7rem; }
+  .ai-factory .brand-symbol { width: 45px; color: var(--accent); } .ai-factory .brand-symbol svg { display: block; width: 100%; }
+  .ai-factory .brand strong { display: block; font-size: 1.15rem; letter-spacing: -.05em; }
+  .ai-factory nav { display: flex; gap: 1.6rem; } .ai-factory nav a { padding-block: .7rem; font-size: .8rem; text-decoration: none; }
+  .ai-factory nav a:first-child { color: var(--muted); }
+
+  .ai-factory .hero { padding: 0 var(--gutter); text-align: center; background: radial-gradient(ellipse 60% 46% at 60% 74%, #a9c5df1c, transparent); }
+  .ai-factory .soon { display: inline-flex; align-items: center; gap: .6rem; padding: .4rem .9rem; border: 1px solid #f4c57255; border-radius: 99px; color: var(--yellow); font: 600 .72rem "JetBrains Mono", monospace; }
+  .ai-factory .soon i { width: 7px; height: 7px; border-radius: 50%; background: var(--yellow); animation: hall-blink .8s steps(2) infinite; }
+  .ai-factory h1 { margin: 1rem auto 0; font-size: clamp(3.6rem, min(12.4vw, 19vh), 11.5rem); font-weight: 800; letter-spacing: -.07em; line-height: .9; }
+  .ai-factory h1 span { display: block; margin-bottom: .32em; color: var(--muted); font-size: .31em; font-weight: 600; letter-spacing: -.045em; line-height: 1.1; }
+  .ai-factory .lead { position: relative; z-index: 1; max-width: 41rem; margin: 1.4rem auto 0; }
+  .ai-factory .stage { display: grid; grid-template-columns: minmax(0, 23rem) minmax(0, 1fr); gap: clamp(1rem, 3vw, 3rem); align-items: start; max-width: 1500px; margin: 1.5rem auto 0; text-align: left; }
+  @media (min-width: 861px) { .ai-factory .stage .hall { margin-top: -5.5rem; } .ai-factory .stage .file { margin-top: 1rem; } }
+
+  .ai-factory .file { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #0e0f11; }
+  .ai-factory .file-name { display: flex; justify-content: space-between; padding: .8rem 1.1rem; border-bottom: 1px solid var(--line); font: 600 .75rem "JetBrains Mono", monospace; }
+  .ai-factory .file-name span + span { color: var(--muted); font-weight: 400; }
+  .ai-factory .code { position: relative; height: 30rem; margin: 0; padding: .8rem 0; overflow: auto; white-space: pre; overflow-wrap: normal; scrollbar-width: thin; scrollbar-color: #34373c transparent; color: #c3c7cd; font: .72rem/1.75 "JetBrains Mono", monospace; }
+  .ai-factory .line { display: block; width: max-content; min-width: 100%; padding-inline: 1.1rem; transition: background .3s, opacity .3s; white-space: pre; }
+  .ai-factory .line .yk { color: #d7c7aa; }
+  .ai-factory .line.is-active { background: #a9c5df21; box-shadow: inset 3px 0 0 var(--accent); }
+  .ai-factory .line.is-changed { animation: changed 2.4s ease-out; }
+  @keyframes changed { 0%, 35% { background: #64dba033; } }
+
+  .ai-factory .hall { min-width: 0; }
+  .ai-factory .hall-svg .win { fill: #a8987a; stroke: #c9b792; } .ai-factory .hall-svg .star { opacity: .5; }
+  .ai-factory .hall-svg .slab-t { fill: #26292d; } .ai-factory .hall-svg .wall-f { fill: #31343a; } .ai-factory .hall-svg .wall-t { fill: #454950; }
+  #hero-hall .sign { display: none; }
+  #hero-hall .hall-station { animation: rise .8s cubic-bezier(.2,.9,.25,1.15) both; animation-delay: calc(.3s + var(--n, 0) * .2s); }
+  #hero-hall .hall-station:nth-of-type(2) { --n: 1; } #hero-hall .hall-station:nth-of-type(3) { --n: 2; } #hero-hall .hall-station:nth-of-type(4) { --n: 3; }
+  #hero-hall .hall-station:nth-of-type(5) { --n: 4; } #hero-hall .hall-station:nth-of-type(6) { --n: 5; } #hero-hall .hall-station:nth-of-type(7) { --n: 6; }
+  #hero-hall .hall-station:nth-of-type(8) { --n: 7; } #hero-hall .hall-station:nth-of-type(9) { --n: 8; }
+  #bench-hall .is-new { animation: rise .7s cubic-bezier(.2,.9,.25,1.15) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(46px); } }
+  .ai-factory .status { color: var(--muted); font: .78rem/1.6 "JetBrains Mono", monospace; overflow-wrap: anywhere; }
+  .ai-factory .status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: .7rem; border-radius: 50%; background: var(--muted); }
+  .ai-factory .status:is([data-state="passed"], [data-state="running"])::before { background: var(--green); }
+  .ai-factory .status:is([data-state="waiting"], [data-state="retry"])::before { background: var(--yellow); }
+  .ai-factory .status[data-state="failed"] { color: var(--red); } .ai-factory .status[data-state="failed"]::before { background: var(--red); }
+
+  .ai-factory .story { padding-top: clamp(6rem, 16vh, 11rem); }
+  .ai-factory .story-head { padding-inline: var(--gutter); text-align: center; } .ai-factory .story-head p { margin-top: 1.3rem; }
+  .ai-factory .story-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(1rem, 4vw, 4rem); max-width: 1600px; margin-inline: auto; padding-inline: var(--gutter); }
+  .ai-factory .story-hall { grid-column: 2; grid-row: 1; position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 1.4rem; }
+  .ai-factory .hall-window { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent), linear-gradient(transparent, #000 14%, #000 84%, transparent); mask-composite: intersect; }
+  .ai-factory .story-hall .status { text-align: center; font-size: .9rem; }
+  .ai-factory .steps { grid-column: 1; grid-row: 1; list-style: none; }
+  .ai-factory .steps li { display: flex; flex-direction: column; justify-content: center; min-height: 88vh; scroll-margin: 6vh; transition: opacity .4s; }
+  .ai-factory .is-live .steps li:not(.is-current) { opacity: .3; }
+  .ai-factory .steps h3 { font-size: clamp(1.8rem, 3.1vw, 3rem); font-weight: 800; letter-spacing: -.05em; line-height: 1.05; }
+  .ai-factory .steps p { max-width: 30rem; margin-top: 1.1rem; color: #bcc0c6; font-size: 1.08rem; line-height: 1.65; text-wrap: pretty; }
+  .ai-factory .snippet { max-width: 30rem; margin-top: 1.6rem; padding: .9rem 0; border-left: 2px solid #3a4550; white-space: pre; overflow-x: auto; overflow-wrap: normal; color: #a4a9b0; font-size: .74rem; }
+  .ai-factory #step-verify h3 { color: var(--red); } .ai-factory #step-approve h3 { color: var(--yellow); } .ai-factory #step-handoff h3 { color: var(--green); }
+
+  .ai-factory :is(.bench, .tune, .vision) { max-width: 1600px; margin-inline: auto; padding: clamp(6rem, 17vh, 12rem) var(--gutter) 0; }
+  .ai-factory .section-head { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.5rem clamp(2rem, 6vw, 6rem); align-items: end; }
+  .ai-factory .bench-grid { display: grid; grid-template-columns: 15rem minmax(0, 1fr) minmax(0, 19rem); gap: clamp(1rem, 2vw, 2rem); align-items: center; margin-top: 3.5rem; }
+  .ai-factory form:not([hidden]) { display: grid; gap: 1.6rem; }
+  .ai-factory fieldset { display: grid; gap: .3rem; border: 0; min-width: 0; } .ai-factory legend { margin-bottom: .6rem; font-size: .95rem; font-weight: 600; }
+  .ai-factory form label { display: flex; align-items: center; gap: .8rem; min-height: 40px; color: #c9ccd1; font-size: .92rem; cursor: pointer; }
+  .ai-factory form label:has(select) { justify-content: space-between; }
+  .ai-factory input[type="checkbox"] { appearance: none; flex: none; width: 38px; height: 22px; border-radius: 99px; background: #34373c; transition: background .2s; cursor: pointer; }
+  .ai-factory input[type="checkbox"]::before { content: ""; display: block; width: 16px; height: 16px; margin: 3px; border-radius: 50%; background: #a4a9b0; transition: transform .2s, background .2s; }
+  .ai-factory input[type="checkbox"]:checked { background: var(--accent); } .ai-factory input[type="checkbox"]:checked::before { transform: translateX(16px); background: #131416; }
+  .ai-factory :is(input, select, .code):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .ai-factory select { min-width: 0; max-width: 9.8rem; padding: .45rem .5rem; border: 1px solid #3a3e44; border-radius: 6px; background: #1b1d20; color: var(--text); font: .72rem "JetBrains Mono", monospace; }
+  .ai-factory :is(form button, .primary) { padding: 1rem 1.4rem; border: 0; border-radius: 8px; background: #d94843; color: #fff; font: 600 1rem "Inter", sans-serif; text-decoration: none; cursor: pointer; transition: background .2s, transform .2s; }
+  .ai-factory :is(form button:enabled, .primary):hover { background: #c33c38; transform: translateY(-2px); }
+  .ai-factory form button:disabled { background: #34373c; color: #a4a9b0; cursor: not-allowed; }
+  .ai-factory .bench-hall .status { min-height: 5em; margin-top: 1.2rem; text-align: center; }
+  .ai-factory .hall-canvas { transition: filter .4s, opacity .4s; } .ai-factory .is-refused { filter: grayscale(1) brightness(.6); }
+  .ai-factory .aside { max-width: 47rem; margin: 3.5rem auto 0; text-align: center; font-size: clamp(1.2rem, 1.9vw, 1.6rem); line-height: 1.5; letter-spacing: -.02em; text-wrap: balance; }
+
+  .ai-factory .tape { margin-top: 4rem; } .ai-factory .tape-round { display: grid; grid-template-columns: 6rem 1fr; align-items: center; margin-bottom: .7rem; }
+  .ai-factory .tape-round > span { color: var(--muted); font: .78rem "JetBrains Mono", monospace; }
+  .ai-factory .tape ol { display: flex; gap: 4px; list-style: none; }
+  .ai-factory .tape li { flex: 1 1 0; min-width: 0; height: 5rem; padding: .8rem; border-radius: 6px; background: #b7bdc5; color: #1d1f22; font-size: .9rem; overflow: hidden; }
+  .ai-factory .tape li[data-state="failed"] { background: var(--red); } .ai-factory .tape li[data-state="retry"] { background: var(--yellow); } .ai-factory .tape li[data-state="retry"] b { display: none; }
+  .ai-factory .tape-round:nth-child(2) ol { width: 95%; }
+  .ai-factory figcaption { margin: 1rem 0 0 6rem; color: var(--muted); font-size: .85rem; }
+  .ai-factory .loop { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.5rem, 4vw, 4rem); margin-top: 4rem; list-style: none; }
+  .ai-factory .loop h3 { font-size: 2rem; font-weight: 800; letter-spacing: -.05em; } .ai-factory .loop p { margin-top: .7rem; color: var(--muted); line-height: 1.65; }
+  .ai-factory .loop em { margin-left: .5rem; color: var(--yellow); font: 400 .75rem "JetBrains Mono", monospace; letter-spacing: 0; vertical-align: middle; }
+
+  .ai-factory .skyline { margin-top: 2rem; } .ai-factory .campus-svg { width: 100%; }
+  .ai-factory .finale { margin-top: 4rem; padding: clamp(5rem, 14vh, 9rem) var(--gutter); text-align: center; background: radial-gradient(ellipse 60% 90% at 50% 100%, #d9484330, transparent); }
+  .ai-factory .finale h2 { font-size: clamp(3.4rem, 11vw, 10rem); letter-spacing: -.07em; }
+  .ai-factory .finale p { margin-top: 1.6rem; color: var(--muted); font-size: 1.15rem; line-height: 1.6; }
+  .ai-factory .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.2rem 2rem; margin-top: 2.4rem; }
+  .ai-factory footer { display: flex; flex-direction: row; justify-content: space-between; margin: 0; padding: 1.5rem var(--gutter) 2.5rem; border-top: 1px solid var(--line); font-size: .8rem; letter-spacing: 0; } .ai-factory footer a { color: var(--muted); text-decoration: none; }
+
+  @media (max-width: 1180px) {
+    .ai-factory .bench-grid { grid-template-columns: 15rem minmax(0, 1fr); } .ai-factory .bench-grid .file { grid-column: 1 / -1; } .ai-factory .bench-grid .code { height: 22rem; }
+  }
+  @media (max-width: 860px) {
+    .ai-factory .top nav a:first-child { display: none; }
+    .ai-factory .stage, .ai-factory .section-head, .ai-factory .bench-grid, .ai-factory .loop { grid-template-columns: minmax(0, 1fr); }
+    .ai-factory .stage .hall { order: -1; } .ai-factory .stage .code { height: 15rem; }
+    .ai-factory .story-grid { display: block; }
+    .ai-factory .story-hall { z-index: 2; height: auto; margin-inline: calc(var(--gutter) * -1); padding: 1rem 0 .9rem; gap: .6rem; background: #131416; box-shadow: 0 18px 24px #131416; }
+    .ai-factory .steps li { justify-content: flex-start; min-height: 74vh; padding-top: 3rem; scroll-margin-top: 45vh; }
+    .ai-factory .bench-hall { order: -1; } .ai-factory .bench-grid { margin-top: 2rem; }
+    .ai-factory .tape-round { grid-template-columns: 1fr; gap: .4rem; } .ai-factory figcaption { margin-left: 0; } .ai-factory .tape li { padding: .8rem .5rem; font-size: .75rem; }
+  }
+</style>
