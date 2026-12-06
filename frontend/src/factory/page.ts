@@ -105,17 +105,22 @@ async function playVisit(canvas: HTMLElement, options: LineOptions, frame: Frame
       pallet.dataset.ignition = String(left <= 2);
       count.textContent = `T−${left}`;
       tell(left);
-      // Step back in time to see the whole flight.
-      if (left === 1) aim(canvas.querySelector<HTMLElement>(".hall-camera")!, canvas.querySelector<SVGAElement>("[data-selected='true']")!, far);
       if (!await wait(900)) return false;
     }
     count.textContent = "GO";
-  } else if (!frame.flight && frame.visit.station !== "stop") {
+    showFrame(canvas, options, frame, { zoom: near, phase: "done" });
+    tell("done");
+    // Stay close while the rocket leaves the ground, then step back for the flight.
+    if (!await wait(1500)) return false;
+    aim(canvas.querySelector<HTMLElement>(".hall-camera")!, canvas.querySelector<SVGAElement>("[data-selected='true']")!, far);
+    return true;
+  }
+  if (!frame.flight && frame.visit.station !== "stop") {
     const drives = showFrame(canvas, options, frame, { zoom: near, phase: "work" });
     tell("work");
     if (!await wait(drives + work)) return false;
   }
-  showFrame(canvas, options, frame, { zoom: frame.flight ? far : near, phase: "done" });
+  showFrame(canvas, options, frame, { zoom: near, phase: "done" });
   tell("done");
   return true;
 }
@@ -140,7 +145,7 @@ function startHero(): void {
       const work = frame.visit.station === "implement" ? 2200 : 1100;
       if (!await playVisit(canvas!, standardLine, frame, { work, near: 2, isOn, tell: () => {} })) return;
       step = (step + 1) % frames.length;
-      await pause(frame.flight ? 5600 : 450);
+      await pause(frame.flight ? 5800 : 450);
     }
   }
   new IntersectionObserver(([entry]) => {

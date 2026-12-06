@@ -124,7 +124,7 @@ test("GIVEN an unreleased Factory line WHEN the site builds THEN its page is ann
   assert.equal(answers.match(/checks\.lint:/g)?.length, 4);
   assert.equal(answers.match(/checks\.test:/g)?.length, 3);
   // THEN the three parts lead to their sections.
-  const parts = page.match(/<section class="core"[\s\S]*?<\/section>/)?.[0] ?? "";
+  const parts = page.match(/<section class="core-parts"[\s\S]*?<\/section>/)?.[0] ?? "";
   const targets = [...parts.matchAll(/href="#([a-z]+)"/g)].map(([, id]) => id);
   assert.deepEqual(targets, ["write", "interface", "inside"]);
   for (const id of targets) assert.match(page, new RegExp(`<section[^>]+id="${id}"`));
