@@ -66,7 +66,7 @@ const parts = [
 
         <aside class="optional" aria-labelledby="sprowi-title">
           <span class="optional-symbol" aria-hidden="true">↻</span>
-          <div><p class="eyebrow">OPTIONAL · EXTRA SETUP</p><h2 id="sprowi-title">Sprowi, when you want to automate more.</h2><p>An agent loop for idea discovery and implementation tasks. Set it up separately when it fits your workflow; you can build and deploy without it.</p></div>
+          <div><p class="eyebrow">OPTIONAL · EXTRA SETUP</p><h2 id="sprowi-title">Sprowi, when you want to automate more.</h2><p>An agent loop for idea discovery and implementation tasks. Set it up separately when it fits your workflow; you can build and deploy without it.</p><a class="faq-link" href="/ai-factory">Coming soon: write your own AI factory <span aria-hidden="true">→</span></a></div>
         </aside>
 
         <section class="next-step" aria-labelledby="next-title">
@@ -135,7 +135,7 @@ const parts = [
   .optional-symbol { font-size: 1.5rem; color: #a9c5df; }
   .optional .eyebrow { margin-bottom: .4rem; font-size: .5rem; }
   .optional h2 { font-size: 1rem; letter-spacing: -.02em; }
-  .optional p:last-child { font-size: .75rem; color: #aeb2b8; line-height: 1.8; margin-top: .6rem; }
+  .optional p:not(.eyebrow) { font-size: .75rem; color: #aeb2b8; line-height: 1.8; margin-top: .6rem; }
   .next-step { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1rem 0 2.5rem; }
   .next-step p { font-size: .8rem; color: #aeb2b8; line-height: 1.8; margin: .7rem 0; }
   .faq-link { display: inline-block; font-size: .75rem; text-decoration: none; padding-block: .5rem; }

@@ -112,3 +112,20 @@ matching generated files and owner-note preservation after `factory init --resum
 in a separate process. This checks the executed plan without depending on help
 text formatting. The existing public-template downloads and cancellation checks
 remain enabled.
+
+## AI factory preview
+
+`/ai-factory` presents the unreleased `factory.yaml` line as coming soon.
+
+- Rendered-page integration: the coming-soon and planned labels, no sign-up form,
+  one hall station per station in the file and the links from the homepage and the
+  Factory overview.
+- Browser E2E: the scroll story at 1440px and 390px without horizontal overflow;
+  changing stations, models and rounds updates file and hall; removing the
+  approval or every review is refused; one round ends in a stop; reduced motion;
+  readable content without JavaScript.
+- Status: covered by `frontend/tests/landing.test.mjs` and
+  `e2e_tests/tests/ai-factory.spec.ts`. The page does not run the Factory. Its
+  files and refusal messages were compared once with the Factory's validator for
+  every combination of stations. Repeat that when the `factory.yaml` format or
+  `frontend/src/factory/hall.mjs` changes.
