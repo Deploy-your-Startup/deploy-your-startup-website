@@ -110,6 +110,7 @@ test("GIVEN an unreleased Factory line WHEN the site builds THEN its page is ann
   assert.match(visible, /Coming soon/);
   assert.match(visible, /We’re testing it before we open the doors/);
   assert.match(visible, /Example with invented numbers/);
+  assert.match(visible, /Example run, invented/);
   assert.doesNotMatch(visible, /planned next/);
   assert.doesNotMatch(page, /<input[^>]+type="email"/);
   // THEN every station of the file stands in the hall.
@@ -122,6 +123,15 @@ test("GIVEN an unreleased Factory line WHEN the site builds THEN its page is ann
   const answers = page.match(/aria-label="The startup’s startup-interface.yaml"[\s\S]*?<\/pre>/)?.[0].replace(/<[^>]+>/g, "") ?? "";
   assert.equal(answers.match(/checks\.lint:/g)?.length, 4);
   assert.equal(answers.match(/checks\.test:/g)?.length, 3);
+  // THEN the three parts lead to their sections.
+  const parts = page.match(/<section class="core"[\s\S]*?<\/section>/)?.[0] ?? "";
+  const targets = [...parts.matchAll(/href="#([a-z]+)"/g)].map(([, id]) => id);
+  assert.deepEqual(targets, ["write", "interface", "inside"]);
+  for (const id of targets) assert.match(page, new RegExp(`<section[^>]+id="${id}"`));
+  // THEN an artifact keeps its digest on the way from one visit to the next.
+  const digests = [...page.matchAll(/<b>Candidate patch<\/b>[\s\S]*?<code>([0-9a-f]{12})<\/code>/g)].map(([, digest]) => digest);
+  assert.equal(digests.length, 6);
+  assert.equal(new Set(digests).size, 2);
   for (const path of ["index.html", "factory/index.html"]) {
     assert.match(readFileSync(new URL(`../dist/${path}`, import.meta.url), "utf8"), /href="\/ai-factory"/);
   }

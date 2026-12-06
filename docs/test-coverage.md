@@ -118,16 +118,25 @@ remain enabled.
 `/ai-factory` presents the unreleased `factory.yaml` line as coming soon.
 
 - Rendered-page integration: the coming-soon and example labels, no sign-up form,
-  one hall station per station in the file, the answers of each example startup and
-  the links from the homepage and the Factory overview.
-- Browser E2E: the scroll story at 1440px and 390px without horizontal overflow;
+  one hall station per station in the file, the answers of each example startup, the
+  links from the three core parts to their sections, the digest an artifact keeps
+  between visits and the links from the homepage and the Factory overview.
+- Browser E2E: the hero builds the rocket up close, counts down and launches in view
+  at 1300x900 and 1440x760 without a click;
+  the scroll story at 1440px and 390px without horizontal overflow;
   changing stations, models and rounds updates file and hall; removing the
-  approval or every review is refused; one round ends in a stop; reduced motion;
-  readable content without JavaScript.
+  approval or every review is refused; one round ends in a stop; a split build sends
+  one rocket through both build stations to lift-off; the three core parts open their
+  sections by keyboard; reduced motion; readable content without JavaScript.
 - Browser E2E, startup interface: plugging in another startup changes its file and
   commands but not `factory.yaml`, at 1440px and 375px; a connection selected by
-  keyboard lights up in both files; a startup without tests is refused; switching
-  works without JavaScript.
+  keyboard lights up in both files; two reviews with their own task and verdict; the
+  eight things a startup can offer by pointer and keyboard at 1440px and 375px; a
+  startup without tests is refused; switching works without JavaScript.
+- Browser E2E, opened station: following an artifact from visit to visit at 1440px and
+  375px without overflow; check output also when it passed; an observation selected
+  by keyboard lights up its place and leads to its knob; switching with reduced motion
+  and without JavaScript. The run is invented, its words are those of the run report.
 - Browser E2E, trial series: the worse trial and the knob put back after it, by
   pointer and keyboard at 1440px and 375px; playing, pausing and dragging; selecting
   a trial without JavaScript. The runs are invented, the page computes the figures
@@ -135,6 +144,6 @@ remain enabled.
 - Status: covered by `frontend/tests/landing.test.mjs` and
   `e2e_tests/tests/ai-factory.spec.ts`. The page does not run the Factory. Its
   files and refusal messages were compared once with the Factory's validator for
-  every combination of stations, and the example startups once with its interface
-  reader. Repeat that when the format of `factory.yaml` or `startup-interface.yaml`
+  every combination of stations, the changes shown next to the opened stations with
+  the same validator, and the example startups once with its interface reader. Repeat that when the format of `factory.yaml` or `startup-interface.yaml`
   or `frontend/src/factory/hall.mjs` changes.

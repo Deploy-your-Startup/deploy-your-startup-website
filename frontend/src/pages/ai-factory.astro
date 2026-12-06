@@ -2,13 +2,16 @@
 import "../styles/global.css";
 import "../factory/hall.css";
 import BrandMark from "../components/BrandMark.astro";
+import CoreParts from "../components/CoreParts.astro";
+import InsideStation from "../components/InsideStation.astro";
 import StartupInterface from "../components/StartupInterface.astro";
 import TrialRuns from "../components/TrialRuns.astro";
-import { drawHall, exampleVisits, highlight, html, models, standardLine, toFrames, toYaml } from "../factory/line";
+import { drawHall, highlight, html, models, standardLine, toFrames, toYaml } from "../factory/line";
 import { renderFactoryFloor } from "../factory/hall.mjs";
+import { rocketStyle } from "../factory/rocket.mjs";
 
 const yaml = toYaml(standardLine);
-const frames = toFrames(exampleVisits(standardLine));
+const frames = toFrames(standardLine);
 const firstHall = drawHall(standardLine, undefined, id => `#step-${id}`);
 const finishedHall = drawHall(standardLine, frames.at(-1), id => `#step-${id}`);
 const benchHall = drawHall(standardLine, undefined, () => "#bench-yaml");
@@ -36,7 +39,7 @@ const skyline = renderFactoryFloor([
   { label: "Quiz night", status: "running", statusLabel: "Round 2", stations: lit("pppproo") },
   { label: "Tiny invoices", status: "passed", statusLabel: "Patch ready", stations: lit("ppppppp") },
   { label: "Your next idea", status: "setup", statusLabel: "Plot reserved", stations: lit("ooooooo") },
-].map(workshop => ({ ...workshop, href: "#" })), { html, title: "One file each" })
+].map(workshop => ({ ...workshop, href: "#" })), { html, title: "One hall each" })
   // The drawing links to run reports in the Factory. Here it is a picture.
   .replaceAll("<a ", "<g ").replaceAll("</a>", "</g>").replaceAll(' href="#"', "").replace(/ role="group" aria-label="[^"]*"/, "");
 ---
@@ -49,6 +52,7 @@ const skyline = renderFactoryFloor([
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <style is:inline set:html={rocketStyle}></style>
     <title>Write your own AI factory — Deploy Your Startup</title>
     <meta name="description" content="Coming soon: describe your AI factory in one factory.yaml. Who plans, who builds, what counts as proof and where you decide. The Factory runs the file and draws it." />
     <meta property="og:title" content="Everyone talks about AI factories. Write one." />
@@ -70,10 +74,12 @@ const skyline = renderFactoryFloor([
             <pre id="hero-yaml" class="code" tabindex="0" aria-label="Example factory.yaml">{yaml.map(line => <span class="line" data-yaml={line.station} set:html={highlight(line.text) || " "} />)}</pre>
           </div>
           <div class="hall" role="group" aria-label="The factory hall drawn from this file">
-            <div class="hall-canvas" id="hero-hall" style={`--scene-ratio:${firstHall.ratio}`}><div class="hall-camera" set:html={firstHall.markup} /></div>
+            <div class="hall-window"><div class="hall-canvas" id="hero-hall" style={`--scene-ratio:${firstHall.ratio}`}><div class="hall-camera" set:html={firstHall.markup} /></div></div>
           </div>
         </div>
       </section>
+
+      <CoreParts />
 
       <section class="story" aria-labelledby="story-title">
         <div class="story-head">
@@ -98,7 +104,7 @@ const skyline = renderFactoryFloor([
       <section class="bench" id="write" aria-labelledby="bench-title">
         <div class="section-head">
           <h2 id="bench-title">Change the file.<br />The factory follows.</h2>
-          <p>This is the Factory’s own hall renderer, running in your browser. Add a station, pick a model, send a rocket. <strong>And go on, try to remove yourself.</strong></p>
+          <p>This is the Factory’s own hall renderer, running in your browser. Split the build, pick a model, send a rocket and watch each station add its part. <strong>And go on, try to remove yourself.</strong></p>
         </div>
         <div class="bench-grid">
           <form id="workbench" hidden aria-label="Change the factory">
@@ -106,6 +112,7 @@ const skyline = renderFactoryFloor([
               <legend>Stations</legend>
               <label><input type="checkbox" name="planReview" checked /><span>Plan review</span></label>
               <label><input type="checkbox" name="approval" checked /><span>Your approval</span></label>
+              <label><input type="checkbox" name="splitBuild" /><span>Split the build</span></label>
               <label><input type="checkbox" name="review" checked /><span>Code review</span></label>
               <label><input type="checkbox" name="secondReview" /><span>Second opinion</span></label>
             </fieldset>
@@ -132,11 +139,13 @@ const skyline = renderFactoryFloor([
 
       <StartupInterface />
 
+      <InsideStation />
+
       <TrialRuns />
 
       <section class="vision" aria-labelledby="vision-title">
         <div class="section-head">
-          <h2 id="vision-title">One file per startup.<br />One skyline for all of them.</h2>
+          <h2 id="vision-title">One hall per startup.<br />One skyline for all of them.</h2>
           <p>How your agents work belongs next to the code they write: versioned, reviewed and yours. Improve the line once, then build the next idea on it.</p>
         </div>
         <div class="skyline" aria-hidden="true" set:html={skyline} />
@@ -166,14 +175,16 @@ const skyline = renderFactoryFloor([
   .ai-factory nav { display: flex; gap: 1.6rem; } .ai-factory nav a { padding-block: .7rem; font-size: .8rem; text-decoration: none; }
   .ai-factory nav a:first-child { color: var(--muted); }
 
-  .ai-factory .hero { padding: 0 var(--gutter); text-align: center; background: radial-gradient(ellipse 60% 46% at 60% 74%, #a9c5df1c, transparent); }
+  .ai-factory .hero { --title: clamp(3.6rem, min(12.4vw, 15vh), 11.5rem); padding: 0 var(--gutter); text-align: center; background: radial-gradient(ellipse 60% 46% at 60% 74%, #a9c5df1c, transparent); }
   .ai-factory .soon { display: inline-flex; align-items: center; gap: .6rem; padding: .4rem .9rem; border: 1px solid #f4c57255; border-radius: 99px; color: var(--yellow); font: 600 .72rem "JetBrains Mono", monospace; }
   .ai-factory .soon i { width: 7px; height: 7px; border-radius: 50%; background: var(--yellow); animation: hall-blink .8s steps(2) infinite; }
-  .ai-factory h1 { margin: 1rem auto 0; font-size: clamp(3.6rem, min(12.4vw, 19vh), 11.5rem); font-weight: 800; letter-spacing: -.07em; line-height: .9; }
+  .ai-factory h1 { margin: 1rem auto 0; font-size: var(--title); font-weight: 800; letter-spacing: -.07em; line-height: .9; }
   .ai-factory h1 span { display: block; margin-bottom: .32em; color: var(--muted); font-size: .31em; font-weight: 600; letter-spacing: -.045em; line-height: 1.1; }
-  .ai-factory .lead { position: relative; z-index: 1; max-width: 41rem; margin: 1.4rem auto 0; }
+  .ai-factory .lead { position: relative; z-index: 1; text-shadow: 0 0 6px #131416, 0 0 12px #131416, 0 0 18px #131416, 0 0 24px #131416; max-width: 41rem; margin: 1.4rem auto 0; }
   .ai-factory .stage { display: grid; grid-template-columns: minmax(0, 23rem) minmax(0, 1fr); gap: clamp(1rem, 3vw, 3rem); align-items: start; max-width: 1500px; margin: 1.5rem auto 0; text-align: left; }
-  @media (min-width: 861px) { .ai-factory .stage .hall { margin-top: -5.5rem; } .ai-factory .stage .file { margin-top: 1rem; } }
+  .ai-factory .stage .hall-window { mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(transparent, #000 15%, #000 94%, transparent); }
+  /* The hall is as high as the rest of the window, so the launch is in view. */
+  @media (min-width: 861px) { .ai-factory .stage { --rest: max(25rem, 100svh - 9.7rem - 1.34 * var(--title)); } .ai-factory .stage .hall { justify-self: center; width: min(100%, var(--rest) * 1.35); margin-top: -5.5rem; } .ai-factory .stage .file { margin-top: 1rem; } .ai-factory .stage .code { height: calc(var(--rest) - 10.5rem); min-height: 18rem; } }
 
   .ai-factory .file { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #0e0f11; }
   .ai-factory .file-name { display: flex; justify-content: space-between; padding: .8rem 1.1rem; border-bottom: 1px solid var(--line); font: 600 .75rem "JetBrains Mono", monospace; }
@@ -189,10 +200,7 @@ const skyline = renderFactoryFloor([
   .ai-factory .hall-svg .win { fill: #a8987a; stroke: #c9b792; } .ai-factory .hall-svg .star { opacity: .5; }
   .ai-factory .hall-svg .slab-t { fill: #26292d; } .ai-factory .hall-svg .wall-f { fill: #31343a; } .ai-factory .hall-svg .wall-t { fill: #454950; }
   #hero-hall .sign { display: none; }
-  #hero-hall .hall-station { animation: rise .8s cubic-bezier(.2,.9,.25,1.15) both; animation-delay: calc(.3s + var(--n, 0) * .2s); }
-  #hero-hall .hall-station:nth-of-type(2) { --n: 1; } #hero-hall .hall-station:nth-of-type(3) { --n: 2; } #hero-hall .hall-station:nth-of-type(4) { --n: 3; }
-  #hero-hall .hall-station:nth-of-type(5) { --n: 4; } #hero-hall .hall-station:nth-of-type(6) { --n: 5; } #hero-hall .hall-station:nth-of-type(7) { --n: 6; }
-  #hero-hall .hall-station:nth-of-type(8) { --n: 7; } #hero-hall .hall-station:nth-of-type(9) { --n: 8; }
+  #hero-hall .hall-station { animation: rise .8s cubic-bezier(.2,.9,.25,1.15) both; animation-delay: calc(.3s + var(--n) * .2s); }
   #bench-hall .is-new { animation: rise .7s cubic-bezier(.2,.9,.25,1.15) both; }
   @keyframes rise { from { opacity: 0; transform: translateY(46px); } }
   .ai-factory .status { color: var(--muted); font: .78rem/1.6 "JetBrains Mono", monospace; overflow-wrap: anywhere; }
@@ -215,7 +223,7 @@ const skyline = renderFactoryFloor([
   .ai-factory .snippet { max-width: 30rem; margin-top: 1.6rem; padding: .9rem 0; border-left: 2px solid #3a4550; white-space: pre; overflow-x: auto; overflow-wrap: normal; color: #a4a9b0; font-size: .74rem; }
   .ai-factory #step-verify h3 { color: var(--red); } .ai-factory #step-approve h3 { color: var(--yellow); } .ai-factory #step-handoff h3 { color: var(--green); }
 
-  .ai-factory :is(.bench, .plug, .tune, .vision) { max-width: 1600px; margin-inline: auto; padding: clamp(6rem, 17vh, 12rem) var(--gutter) 0; }
+  .ai-factory :is(.bench, .plug, .inside, .tune, .vision) { max-width: 1600px; margin-inline: auto; padding: clamp(6rem, 17vh, 12rem) var(--gutter) 0; }
   .ai-factory .section-head { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.5rem clamp(2rem, 6vw, 6rem); align-items: end; }
   .ai-factory .bench-grid { display: grid; grid-template-columns: 15rem minmax(0, 1fr) minmax(0, 19rem); gap: clamp(1rem, 2vw, 2rem); align-items: center; margin-top: 3.5rem; }
   .ai-factory form:not([hidden]) { display: grid; gap: 1.6rem; }

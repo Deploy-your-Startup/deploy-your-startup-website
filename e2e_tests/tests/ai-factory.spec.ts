@@ -7,18 +7,38 @@ for (const width of [1440, 390]) {
     await page.getByRole("link", { name: "Write your own AI factory" }).click();
     await expect(page).toHaveTitle("Write your own AI factory — Deploy Your Startup");
     const status = page.locator("#story-status");
+    const pallet = page.locator("#story-hall [data-pallet]");
     const steps = page.getByRole("region", { name: "Follow one change down the line." }).getByRole("listitem");
     for (const [title, expected] of [
       ["Then the line stops. For you.", "approve · waits for you"],
+      ["An agent goes to work.", "implement · round 1 · working"],
       ["“Done” is not proof.", "verify · round 1 · failed"],
       ["Round two holds.", "verify · round 2 · passed"],
       ["Now it flies.", "handoff · lift-off"],
     ]) {
       await steps.filter({ hasText: title }).evaluate(step => window.scrollTo(0, step.getBoundingClientRect().top + scrollY - innerHeight * 0.4));
-      await expect(status).toHaveText(expected);
+      await expect(status).toHaveText(expected, { timeout: 10_000 });
+      if (title === "An agent goes to work.") await expect(pallet).toHaveAttribute("data-working", "true");
     }
-    await expect(page.locator("#story-hall [data-pallet]")).toHaveAttribute("data-flight", "true");
+    await expect(pallet).toHaveAttribute("data-flight", "true");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
+
+for (const [width, height] of [[1300, 900], [1440, 760]]) {
+  test(`GIVEN a ${width}x${height} window WHEN a visitor only watches THEN the rocket is built up close and launches in view`, async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.setViewportSize({ width, height });
+    await page.goto("/ai-factory");
+    const pallet = page.locator("#hero-hall [data-pallet]");
+    const camera = page.locator("#hero-hall .hall-camera");
+    await expect(page.locator('#hero-hall [data-pallet][data-work="build"][data-working="true"]')).toBeVisible({ timeout: 20_000 });
+    await expect(pallet).toHaveAttribute("data-adds", "base core top");
+    await expect(camera).toHaveAttribute("style", /--camera-scale: 2/);
+    await expect(page.locator("#hero-hall [data-count]")).toHaveText("T−3", { timeout: 20_000 });
+    await expect(pallet).toHaveAttribute("data-flight", "true", { timeout: 10_000 });
+    await expect(camera).toHaveAttribute("style", /--camera-scale: 1;/);
+    await expect(page.locator("#hero-hall").getByRole("link", { name: "Verified patch ready" })).toBeInViewport({ ratio: 1 });
   });
 }
 
@@ -33,7 +53,39 @@ test("GIVEN the workbench WHEN a visitor changes the line THEN the file and the 
   await expect(file).toContainText("second-review:");
   await expect(file).toContainText("model: claude-opus-5-5");
   await page.getByRole("button", { name: "Send a rocket" }).click();
-  await expect(hall.getByRole("status")).toContainText("Lift-off in round 2", { timeout: 20_000 });
+  await expect(hall.getByRole("status")).toContainText("Lift-off in round 2", { timeout: 30_000 });
+});
+
+test("GIVEN the workbench WHEN a visitor splits the build THEN both stations work on the same rocket until it lifts off", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/ai-factory");
+  const hall = page.getByRole("group", { name: "Your factory hall" });
+  await page.getByRole("checkbox", { name: "Split the build" }).check();
+  await expect(hall.getByRole("link", { name: "Build the backend" })).toBeVisible();
+  await expect(hall.getByRole("link", { name: "Build the frontend" })).toBeVisible();
+  await expect(hall.getByRole("link", { name: "Build the change" })).toHaveCount(0);
+  await expect(page.getByLabel("Your factory.yaml")).toContainText("instructions: Build only the API and its tests.");
+  await expect(hall.getByRole("status")).toHaveText("Valid line. Ready to run.");
+  await page.getByRole("button", { name: "Send a rocket" }).click();
+  for (const step of ["backend · round 1", "frontend · round 1", "backend · round 2", "frontend · round 2"]) {
+    await expect(hall.getByRole("status")).toContainText(step, { timeout: 20_000 });
+  }
+  await expect(hall.getByRole("status")).toContainText("Lift-off in round 2", { timeout: 30_000 });
+  await expect(page.locator("#bench-hall [data-pallet]")).toHaveAttribute("data-flight", "true");
+});
+
+test("GIVEN the three parts of a factory WHEN choosing one THEN its section opens", async ({ page }) => {
+  await page.goto("/ai-factory");
+  const parts = page.getByRole("region", { name: "Three parts make a factory." });
+  for (const [name, title] of [
+    ["The line factory.yaml", "Change the file. The factory follows."],
+    ["The startup interface startup-interface.yaml", "One line. Any startup."],
+    ["Observability every run", "Open any station. See what happened."],
+  ]) {
+    await parts.getByRole("link", { name }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { name: title })).toBeInViewport();
+  }
 });
 
 test("GIVEN the workbench WHEN a visitor removes their approval or every review THEN the line is refused until it is back", async ({ page }) => {
@@ -54,7 +106,7 @@ test("GIVEN a single round WHEN the first check fails THEN the rocket stops inst
   await page.goto("/ai-factory");
   await page.getByRole("combobox", { name: "Rounds" }).selectOption("1");
   await page.getByRole("button", { name: "Send a rocket" }).click();
-  await expect(page.getByRole("group", { name: "Your factory hall" }).getByRole("status")).toContainText("Stopped. One round", { timeout: 20_000 });
+  await expect(page.getByRole("group", { name: "Your factory hall" }).getByRole("status")).toContainText("Stopped. One round", { timeout: 30_000 });
   await expect(page.locator("#bench-hall [data-pallet]")).toHaveAttribute("data-flight", "false");
 });
 
@@ -66,14 +118,38 @@ for (const width of [1440, 375]) {
     const line = section.getByLabel("Stations in factory.yaml");
     const startup = section.getByLabel("The startup’s startup-interface.yaml");
     const lineBefore = await line.innerText();
-    await expect(section.getByRole("radio", { name: "checks.test pnpm test" })).toBeChecked();
+    await expect(section.getByRole("radio", { name: "checks.test mise run backend:test" })).toBeChecked();
     await section.getByText("Plant swap", { exact: true }).first().click();
-    await expect(section.getByRole("radio", { name: "checks.test uv run pytest" })).toBeChecked();
-    await expect(startup.getByText("argv: [uv, run, pytest, --junitxml=tests.xml]")).toBeVisible();
-    await expect(startup.getByText("argv: [pnpm, test]").first()).toBeHidden();
+    await expect(section.getByRole("radio", { name: "checks.test mise run frontend:test" })).toBeChecked();
+    await expect(startup.getByText('argv: [mise, run, "frontend:test"]')).toBeVisible();
+    await expect(startup.getByText('argv: [mise, run, "backend:test"]')).toBeHidden();
     await expect(section.getByRole("status")).toContainText("comes back as proof");
     expect(await line.innerText()).toBe(lineBefore);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+
+  test(`GIVEN a ${width}px visitor WHEN following an artifact THEN the visit that received it opens with its steps and output`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/ai-factory");
+    const section = page.getByRole("region", { name: "Open any station. See what happened." });
+    const visit = (name: string) => section.getByRole("article", { name });
+    await expect(section.getByText("Example run, invented")).toBeVisible();
+    await expect(visit("Build, round 1")).toContainText("Not opened: skill deploy-your-startup.");
+    await visit("Build, round 1").getByText("to Checks, round 1").click();
+    await expect(section.getByRole("radio", { name: "Checks, round 1, failed" })).toBeChecked();
+    await expect(visit("Build, round 1")).toBeHidden();
+    const patch = visit("Checks, round 1").getByRole("listitem").filter({ hasText: "Candidate patch" });
+    await expect(patch).toContainText("from Build, round 1");
+    await expect(visit("Checks, round 1").getByText("No problems found")).toBeVisible();
+    await expect(visit("Checks, round 1").getByText("No passing test")).toBeVisible();
+    await visit("Checks, round 1").getByText("to Rework, round 1").click();
+    await visit("Rework, round 1").getByText("to Build, round 2").click();
+    await expect(visit("Build, round 2").getByText("Changes since the previous patch")).toBeVisible();
+    for (const name of ["Checks, round 2", "Review, round 2"]) {
+      await section.getByRole("radio", { name }).check({ force: true });
+      await expect(visit(name)).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
   });
 
   test(`GIVEN a ${width}px visitor WHEN a trial makes the line worse THEN the next one puts the knob back`, async ({ page }) => {
@@ -98,15 +174,51 @@ for (const width of [1440, 375]) {
 test("GIVEN a keyboard visitor WHEN following another connection THEN its lines light up in both files", async ({ page }) => {
   await page.goto("/ai-factory");
   const section = page.getByRole("region", { name: "One line. Any startup." });
-  const request = section.getByLabel("Stations in factory.yaml").getByText("uses: sprowi.review");
+  const request = section.getByLabel("Stations in factory.yaml").getByText("skills: [threat-model]");
   const answer = section.getByLabel("The startup’s startup-interface.yaml").getByText("path: docs/testing-policy.md").first();
   await expect(request).toHaveCSS("box-shadow", "none");
   await section.getByRole("radio", { name: "checks.test" }).focus();
   await page.keyboard.press("ArrowDown");
-  await expect(section.getByRole("radio", { name: "testing.review-policy" })).toBeChecked();
+  await expect(section.getByRole("radio", { name: "Both reviews testing.review-policy" })).toBeChecked();
   await expect(request).not.toHaveCSS("box-shadow", "none");
   await expect(answer).not.toHaveCSS("box-shadow", "none");
-  await expect(section.getByRole("status")).toContainText("The reviewer reads it along with the patch.");
+  await expect(section.getByRole("status")).toContainText("The station says what to judge. Corner café only adds what it knows");
+  const security = section.getByRole("list", { name: "Two reviews, two jobs" }).getByRole("listitem").filter({ hasText: "Security" });
+  await expect(security).toContainText("Look only for missing permission checks");
+  await expect(security).toContainText("back to rework");
+});
+
+for (const width of [1440, 375]) {
+  test(`GIVEN a ${width}px visitor WHEN picking something a startup can offer THEN an example and its use appear`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/ai-factory");
+    const offers = page.getByRole("radiogroup", { name: "What can a startup offer?" });
+    await expect(offers.getByRole("radio")).toHaveCount(8);
+    await expect(page.getByLabel("Example for checks.*", { exact: true })).toContainText("scripts/size-report.sh");
+    await offers.getByText("proves scenarios").click();
+    await expect(page.getByLabel("Example for checks.* + report")).toContainText("report: e2e_tests/junit.xml");
+    await expect(page.getByLabel("Example for checks.*", { exact: true })).toBeHidden();
+    await expect(page.getByText("A scenario is proven when its test ran and passed.")).toBeVisible();
+    for (let left = 0; left < 5; left += 1) await page.keyboard.press("ArrowDown");
+    await expect(offers.getByRole("radio", { name: "factory.yaml its own line" })).toBeChecked();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
+
+test("GIVEN a keyboard visitor WHEN noticing something else in a visit THEN its place lights up and leads to another knob", async ({ page }) => {
+  await page.goto("/ai-factory");
+  const build = page.getByRole("region", { name: "Open any station. See what happened." }).getByRole("article", { name: "Build, round 1" });
+  const skill = build.getByText("Not opened: skill deploy-your-startup.");
+  const step = build.getByText("30 more steps");
+  await expect(skill).not.toHaveCSS("box-shadow", "none");
+  await expect(step).toHaveCSS("box-shadow", "none");
+  await expect(build.getByLabel("Change to instructions")).toContainText("Read your skill before you edit.");
+  await build.getByRole("radio", { name: "It never opened the skill." }).focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(step).not.toHaveCSS("box-shadow", "none");
+  await expect(skill).toHaveCSS("box-shadow", "none");
+  await expect(build.getByLabel("Change to maxSteps")).toContainText("maxSteps: 25");
+  await expect(build.getByLabel("Change to instructions")).toBeHidden();
 });
 
 test("GIVEN a startup without tests WHEN plugging it in THEN the line is refused before any model call", async ({ page }) => {
@@ -143,6 +255,9 @@ test("GIVEN reduced motion WHEN opening the page THEN nothing moves on its own a
   expect(await page.evaluate(() => document.getAnimations().filter(animation => animation.playState === "running").length)).toBe(0);
   await page.locator("#step-approve").evaluate(step => window.scrollTo(0, step.getBoundingClientRect().top + scrollY - innerHeight * 0.4));
   await expect(page.locator("#story-status")).toHaveText("approve · waits for you");
+  await page.getByText("to Checks, round 1").click();
+  await expect(page.getByRole("article", { name: "Checks, round 1" })).toBeVisible();
+  expect(await page.evaluate(() => document.getAnimations().filter(animation => animation.playState === "running").length)).toBe(0);
 });
 
 test("GIVEN JavaScript is disabled WHEN opening the page THEN the story, the file and the finished hall are readable", async ({ browser }) => {
@@ -153,8 +268,12 @@ test("GIVEN JavaScript is disabled WHEN opening the page THEN the story, the fil
   await expect(page.getByLabel("Example factory.yaml")).toContainText("workflows:");
   await expect(page.locator("#story-hall")).toBeVisible();
   await expect(page.getByRole("button", { name: "Send a rocket" })).toBeHidden();
+  await page.getByText("proves scenarios").click();
+  await expect(page.getByLabel("Example for checks.* + report")).toBeVisible();
   await page.getByText("Tiny invoices", { exact: true }).first().click();
   await expect(page.getByLabel("The startup’s startup-interface.yaml").getByText("argv: [go, vet, ./...]")).toBeVisible();
+  await page.getByText("to Checks, round 1").click();
+  await expect(page.getByRole("article", { name: "Checks, round 1" }).getByLabel("Change to instructions")).toBeVisible();
   await page.getByText("Trial 4", { exact: true }).click();
   await expect(page.getByRole("heading", { name: "More of it? Worse." })).toBeVisible();
   await expect(page.getByRole("button", { name: "Run the trials" })).toBeHidden();

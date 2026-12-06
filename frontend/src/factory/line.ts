@@ -1,34 +1,41 @@
 // A feature line as data: the factory.yaml text, the hall drawn from it and the
 // visits of one example run. Used at build time and by the page in the browser.
 import { renderHallScene } from "./hall.mjs";
+import { followWorkpiece } from "./workpiece";
+import type { Workpiece } from "./workpiece";
 
 export interface LineOptions {
   planReview: boolean;
   approval: boolean;
   review: boolean;
   secondReview: boolean;
+  splitBuild: boolean;
   maxRounds: number;
   costUsd: number;
   builder: string;
   reviewer: string;
 }
-interface Route { to: string; artifact: string }
-interface Definition { uses: string; label: string; crew: string; short: string; look?: string; model?: string; on?: Record<string, Route> }
+export interface Route { to: string; artifact: string }
+interface Definition { uses: string; label: string; crew: string; short: string; look?: string; model?: string; instructions?: string; on?: Record<string, Route> }
 export interface Station extends Omit<Definition, "look" | "short"> { id: string; index: number; role: string; look: { short: string; icon?: string } }
 interface Edge { key: string; source: Station; target: Station }
 export interface Scene { stations: Map<string, Station>; spine: Station[]; entry: Station; edges: Map<string, Edge>; travelled: Set<string> }
 export interface YamlLine { text: string; station?: string }
-export interface Visit { station: string; status: string; workpiece: string; round?: number }
-export interface Frame { visit: Visit; states: Record<string, string>; travelled: string[]; flight: boolean }
+export interface Visit { station: string; status: string; round?: number }
+export interface Frame extends Workpiece { visit: Visit; states: Record<string, string>; travelled: string[]; flight: boolean }
 
 export const models = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"];
 export const standardLine: LineOptions = {
-  planReview: true, approval: true, review: true, secondReview: false,
+  planReview: true, approval: true, review: true, secondReview: false, splitBuild: false,
   maxRounds: 3, costUsd: 5, builder: models[0], reviewer: models[1],
 };
 
 export function buildLine(options: LineOptions): Record<string, Definition> {
-  const afterBrief = options.approval ? "approve" : "implement";
+  const firstBuild = options.splitBuild ? "backend" : "implement";
+  const afterBrief = options.approval ? "approve" : firstBuild;
+  const build = (to: string): Pick<Definition, "uses" | "crew" | "model" | "on"> => ({ uses: "sprowi.implement", crew: "ai", model: options.builder, on: {
+    patched: { to, artifact: "Candidate patch" },
+    failed: { to: "stop", artifact: "Build failure" } } });
   const finalReview = options.secondReview ? "second-review" : "handoff";
   const line: Record<string, Definition | false> = {
     prepare: { uses: "feature.prepare", label: "Check the brief", short: "Brief", crew: "machine", on: {
@@ -39,10 +46,10 @@ export function buildLine(options: LineOptions): Record<string, Definition> {
       findings: { to: afterBrief, artifact: "Brief with open points" },
       failed: { to: "stop", artifact: "Plan review failure" } } },
     approve: options.approval && { uses: "factory.approval", label: "Approve the brief", short: "Approve", crew: "human", on: {
-      approved: { to: "implement", artifact: "Approved brief" } } },
-    implement: { uses: "sprowi.implement", label: "Build the change", short: "Build", crew: "ai", model: options.builder, on: {
-      patched: { to: "verify", artifact: "Candidate patch" },
-      failed: { to: "stop", artifact: "Build failure" } } },
+      approved: { to: firstBuild, artifact: "Approved brief" } } },
+    implement: !options.splitBuild && { ...build("verify"), label: "Build the change", short: "Build" },
+    backend: options.splitBuild && { ...build("frontend"), label: "Build the backend", short: "Backend", instructions: "Build only the API and its tests." },
+    frontend: options.splitBuild && { ...build("verify"), label: "Build the frontend", short: "Frontend", instructions: "Build only the pages on top of it." },
     verify: { uses: "sprowi.verify", label: "Run checks and prove scenarios", short: "Checks", crew: "machine", on: {
       passed: { to: options.review ? "review" : finalReview, artifact: "Checked patch and evidence" },
       failed: { to: "rework", artifact: "Failed check or open scenario" } } },
@@ -55,7 +62,7 @@ export function buildLine(options: LineOptions): Record<string, Definition> {
       findings: { to: "rework", artifact: "Second review findings" },
       failed: { to: "stop", artifact: "Second review failure" } } },
     rework: { uses: "factory.rework", label: "Rework", short: "Rework", crew: "machine", on: {
-      retry: { to: "implement", artifact: "Feedback for the next round" },
+      retry: { to: firstBuild, artifact: "Feedback for the next round" },
       exhausted: { to: "stop", artifact: "Open problem after the last round" } } },
     handoff: { uses: "factory.handoff", label: "Verified patch ready", short: "Handoff", crew: "machine" },
     stop: { uses: "factory.stop", label: "Stop", short: "Stop", crew: "machine" },
@@ -68,7 +75,7 @@ export function buildLine(options: LineOptions): Record<string, Definition> {
 export function findProblem(options: LineOptions): string | null {
   if (!options.approval) {
     const source = options.planReview ? "plan-review.on.passed" : "prepare.on.ready";
-    return `workflows.feature.stations.${source}: implement cannot receive a brief.`;
+    return `workflows.feature.stations.${source}: ${options.splitBuild ? "backend" : "implement"} cannot receive a brief.`;
   }
   if (!options.review && !options.secondReview) {
     return "workflows.feature.stations.verify.on.passed: handoff cannot receive a checked candidate.";
@@ -96,6 +103,7 @@ export function toYaml(options: LineOptions): YamlLine[] {
       add("        engine: claude");
       add(`        model: ${definition.model}`);
     }
+    if (definition.instructions) add(`        instructions: ${definition.instructions}`);
     if (definition.on) add("        on:");
     for (const [outcome, route] of Object.entries(definition.on ?? {})) add(`          ${outcome}: { to: ${route.to}, artifact: ${route.artifact} }`);
   }
@@ -124,41 +132,56 @@ function sceneOf(options: LineOptions): Scene {
   return { stations, spine, entry: spine[0], edges, travelled: new Set() };
 }
 
-// Round one fails on purpose: that is the part worth showing.
-export function exampleVisits(options: LineOptions): Visit[] {
+// Round one fails on purpose: that is the part worth showing. A smooth run, which
+// leads to the launch sooner, passes at once.
+export function exampleVisits(options: LineOptions, isSmooth = false): Visit[] {
+  const builds = options.splitBuild ? ["backend", "frontend"] : ["implement"];
+  const build = (round: number): Visit[] => builds.map(station => ({ station, status: "running", round }));
   const visits: (Visit | false)[] = [
-    { station: "prepare", status: "passed", workpiece: "plan" },
-    options.planReview && { station: "plan-review", status: "passed", workpiece: "plan" },
-    { station: "approve", status: "waiting", workpiece: "plan" },
-    { station: "implement", status: "running", workpiece: "assembly", round: 1 },
-    { station: "verify", status: "failed", workpiece: "assembly", round: 1 },
-    { station: "rework", status: "retry", workpiece: "assembly", round: 1 },
+    { station: "prepare", status: "passed" },
+    options.planReview && { station: "plan-review", status: "passed" },
+    { station: "approve", status: "waiting" },
+    ...build(1),
+    !isSmooth && { station: "verify", status: "failed", round: 1 },
+    !isSmooth && { station: "rework", status: "retry", round: 1 },
   ];
-  if (options.maxRounds === 1) visits.push({ station: "stop", status: "failed", workpiece: "halt" });
+  const round = isSmooth ? 1 : 2;
+  if (options.maxRounds < round) visits.push({ station: "stop", status: "failed" });
   else visits.push(
-    { station: "implement", status: "running", workpiece: "assembly", round: 2 },
-    { station: "verify", status: "passed", workpiece: "ready", round: 2 },
-    options.review && { station: "review", status: "passed", workpiece: "ready", round: 2 },
-    options.secondReview && { station: "second-review", status: "passed", workpiece: "ready", round: 2 },
-    { station: "handoff", status: "passed", workpiece: "ready" },
+    ...(isSmooth ? [] : build(round)),
+    { station: "verify", status: "passed", round },
+    options.review && { station: "review", status: "passed", round },
+    options.secondReview && { station: "second-review", status: "passed", round },
+    { station: "handoff", status: "passed" },
   );
   return visits.filter((visit): visit is Visit => Boolean(visit));
 }
 
+// The example tells a build and an approval while they last; both end well.
+const isLasting = (status: string): boolean => status === "running" || status === "waiting";
+export const outcomeOf = (status: string): string => isLasting(status) ? "passed" : status;
+
 // What the hall shows at each visit: every station keeps its latest state.
-export function toFrames(visits: Visit[]): Frame[] {
+export function toFrames(options: LineOptions, { isSmooth = false } = {}): Frame[] {
+  const visits = exampleVisits(options, isSmooth);
+  const follow = followWorkpiece(sceneOf(options).stations);
   const states: Record<string, string> = {};
   const travelled: string[] = [];
   return visits.map((visit, index) => {
     const previous = visits[index - 1];
     if (previous) {
-      if (["running", "waiting"].includes(previous.status)) states[previous.station] = "passed";
+      states[previous.station] = outcomeOf(previous.status);
       travelled.push(`${previous.station}:${visit.station}`);
     }
     states[visit.station] = visit.status;
-    return { visit, states: { ...states }, travelled: [...travelled], flight: visit.station === "handoff" };
+    return { ...follow(visit.station, outcomeOf(visit.status)), visit, states: { ...states }, travelled: [...travelled], flight: visit.station === "handoff" };
   });
 }
+
+const workFor: Record<string, string> = {
+  "feature.prepare": "scan", "sprowi.plan-review": "inspect", "factory.approval": "stamp", "sprowi.implement": "build",
+  "sprowi.verify": "test", "sprowi.review": "inspect", "factory.rework": "repair",
+};
 
 export function drawHall(options: LineOptions, frame?: Frame, hrefOf: (id: string) => string = id => `#${id}`): { markup: string; ratio: string; aspect: string } {
   const scene = sceneOf(options);
@@ -167,7 +190,9 @@ export function drawHall(options: LineOptions, frame?: Frame, hrefOf: (id: strin
     scene.travelled.add(`${source}:${target}`);
   }
   return renderHallScene(scene, {
-    html, name: "factory.yaml", live: true, flight: frame?.flight ?? false, workpiece: frame?.visit.workpiece ?? "plan",
+    html, name: "factory.yaml", live: true, flight: frame?.flight ?? false,
+    workpiece: frame?.workpiece ?? "plan", parts: frame?.parts ?? [], adds: frame?.adds ?? [], working: false,
+    workOf: station => workFor[station.uses] ?? "none",
     selected: frame && scene.stations.get(frame.visit.station),
     labelOf: station => station.label, shortOf: station => station.look.short,
     stateOf: station => frame?.states[station.id] ?? "pending", hrefOf: station => hrefOf(station.id),
