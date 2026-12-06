@@ -7,7 +7,11 @@ interface HallOptions {
   stateOf: (station: Station) => string;
   hrefOf: (station: Station) => string;
   selected?: Station;
+  workOf: (station: Station) => string;
   workpiece: string;
+  parts: string[];
+  adds: string[];
+  working: boolean;
   flight: boolean;
   live: boolean;
   name: string;

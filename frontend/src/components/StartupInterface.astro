@@ -2,52 +2,70 @@
 // How a line calls a startup: the stations ask by name, the startup's
 // startup-interface.yaml answers with its own commands. Radio buttons and :has()
 // do the switching, so the picture also works without JavaScript.
+import { box, shape, stationBlock } from "../factory/iso";
+import type { StationName } from "../factory/iso";
 import { highlight } from "../factory/line";
 
-interface Startup { id: string; slug: string; name: string; stack: string; setup: string[]; lint: string[]; test?: string[]; report?: string; policy: string }
+interface Startup { id: string; slug: string; name: string; stack: string; setup: string; lint: string; test?: string; report?: string; more?: { name: string; command: string; report?: string }; policy: string }
 
 const startups: Startup[] = [
-  { id: "cafe", slug: "corner-cafe", name: "Corner café", stack: "pnpm", setup: ["pnpm", "install"], lint: ["pnpm", "lint"], test: ["pnpm", "test"], report: "reports/junit.xml", policy: "docs/testing-policy.md" },
-  { id: "plants", slug: "plant-swap", name: "Plant swap", stack: "uv + pytest", setup: ["uv", "sync"], lint: ["uv", "run", "ruff", "check"], test: ["uv", "run", "pytest", "--junitxml=tests.xml"], report: "tests.xml", policy: "docs/how-we-test.md" },
-  { id: "invoices", slug: "tiny-invoices", name: "Tiny invoices", stack: "go", setup: ["go", "mod", "download"], lint: ["go", "vet", "./..."], test: ["go", "tool", "gotestsum", "--junitfile=go.xml"], report: "go.xml", policy: "TESTING.md" },
-  { id: "quiz", slug: "quiz-night", name: "Quiz night", stack: "no tests yet", setup: ["pnpm", "install"], lint: ["pnpm", "lint"], policy: "docs/testing-policy.md" },
+  { id: "cafe", slug: "corner-cafe", name: "Corner café", stack: "backend + browser", setup: "mise install", lint: "mise run backend:lint", test: "mise run backend:test", report: "backend/junit.xml", more: { name: "checks.e2e", command: "mise run e2e:test", report: "e2e_tests/junit.xml" }, policy: "docs/testing-policy.md" },
+  { id: "plants", slug: "plant-swap", name: "Plant swap", stack: "frontend only", setup: "mise install", lint: "mise run frontend:lint", test: "mise run frontend:test", report: "frontend/junit.xml", policy: "docs/how-we-test.md" },
+  { id: "invoices", slug: "tiny-invoices", name: "Tiny invoices", stack: "go + own script", setup: "go mod download", lint: "go vet ./...", test: "go tool gotestsum --junitfile=go.xml", report: "go.xml", more: { name: "checks.size", command: "sh scripts/size-report.sh" }, policy: "TESTING.md" },
+  { id: "quiz", slug: "quiz-night", name: "Quiz night", stack: "no tests yet", setup: "mise install", lint: "mise run frontend:lint", policy: "docs/testing-policy.md" },
 ];
+const argv = (command: string): string => `argv: [${command.split(" ").map(word => /\w:/.test(word) ? `"${word}"` : word).join(", ")}]`;
 
 const ports = [
-  { id: "lint", name: "checks.lint", station: "Checks", sag: 30, answer: (startup: Startup) => startup.lint.join(" ") },
-  { id: "test", name: "checks.test", station: "Checks", sag: 44, answer: (startup: Startup) => startup.test?.join(" ") },
-  { id: "policy", name: "testing.review-policy", station: "Review", sag: 34, answer: (startup: Startup) => startup.policy },
+  { id: "lint", name: "checks.lint", station: "Checks", sag: 30, answer: (startup: Startup) => startup.lint },
+  { id: "test", name: "checks.test", station: "Checks", sag: 44, answer: (startup: Startup) => startup.test },
+  { id: "policy", name: "testing.review-policy", station: "Both reviews", sag: 34, answer: (startup: Startup) => startup.policy },
 ];
 
 // port names the connections that light up the line of the file.
 interface FileLine { text: string; port?: string }
+const reviews = [
+  { id: "review", name: "Review", model: "claude-sonnet-5-5", instructions: ["Are the tests any good?"], skill: "our-test-style", verdict: "Nothing to change", next: "goes on" },
+  { id: "security", name: "Security", model: "claude-opus-5-5", instructions: ["Look only for missing permission", "checks, leaked data and unsafe input."], skill: "threat-model", verdict: "1 finding: anyone can edit the prices", next: "back to rework", found: true },
+];
 const factoryFile: FileLine[] = [
   { text: "workflows:" }, { text: "  feature:" }, { text: "    stations:" }, { text: "      # …" },
   { text: "      verify:" }, { text: "        uses: sprowi.verify" },
   { text: "        checks: [checks.lint, checks.test]", port: "lint test" },
-  { text: "      review:" }, { text: "        uses: sprowi.review", port: "policy" },
-  { text: "        engine: claude" }, { text: "        model: claude-sonnet-5-5" }, { text: "      # …" },
+  ...reviews.flatMap(({ id, model, instructions, skill }) => [
+    { text: `      ${id}:` }, { text: "        uses: sprowi.review", port: "policy" }, { text: `        model: ${model}`, port: "policy" },
+    ...(instructions.length > 1 ? ["instructions: |", ...instructions.map(line => `  ${line}`)] : [`instructions: ${instructions[0]}`]).map(text => ({ text: `        ${text}`, port: "policy" })),
+    { text: `        skills: [${skill}]`, port: "policy" },
+  ]),
+  { text: "      # …" },
 ];
 const interfaceFile = (startup: Startup): FileLine[] => [
   { text: "version: 1" }, { text: "actions:" },
-  { text: "  setup.tools: # prepares the sandbox" }, { text: `    argv: [${startup.setup.join(", ")}]` },
-  { text: "  checks.lint:", port: "lint" }, { text: `    argv: [${startup.lint.join(", ")}]`, port: "lint" },
+  { text: "  setup.tools: # prepares the sandbox" }, { text: `    ${argv(startup.setup)}` },
+  { text: "  checks.lint:", port: "lint" }, { text: `    ${argv(startup.lint)}`, port: "lint" },
   ...(startup.test ? [
-    { text: "  checks.test:", port: "test" }, { text: `    argv: [${startup.test.join(", ")}]`, port: "test" }, { text: `    report: ${startup.report}`, port: "test" },
+    { text: "  checks.test:", port: "test" }, { text: `    ${argv(startup.test)}`, port: "test" }, { text: `    report: ${startup.report}`, port: "test" },
+  ] : []),
+  ...(startup.more ? [
+    { text: `  ${startup.more.name}: # on offer, not asked for here` }, { text: `    ${argv(startup.more.command)}` }, ...(startup.more.report ? [{ text: `    report: ${startup.more.report}` }] : []),
   ] : []),
   { text: "resources:" }, { text: "  testing.review-policy:", port: "policy" }, { text: `    path: ${startup.policy}`, port: "policy" },
 ];
-const paint = (text: string): string => highlight(text)
-  .replace(/checks\.(lint|test)(?=[,\]])/g, '<b data-port="$1">$&</b>').replace(/#.*$/, '<i>$&</i>');
 
-// Small isometric drawings in the style of the hall.
-type Point = [x: number, y: number, z: number];
-const shape = (className: string, points: Point[]): string =>
-  `<polygon class="${className}" points="${points.map(([x, y, z]) => `${((x - y) * 0.866).toFixed(1)},${((x + y) * 0.5 - z).toFixed(1)}`).join(" ")}"/>`;
-const box = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, tone = ""): string =>
-  shape(`l ${tone}`, [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]]) +
-  shape(`r ${tone}`, [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]]) +
-  shape(`t ${tone}`, [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]]);
+// Everything a startup can offer, as listed in docs/factory-concepts.md of the template.
+const offers: { id: string; name: string; does: string; file: string; example: string[]; users: StationName[]; who: string; text: string }[] = [
+  { id: "setup", name: "setup.*", does: "prepares the sandbox", file: "startup-interface.yaml", example: ["actions:", "  setup.tools:", "    argv: [mise, install]"], users: ["Build", "Checks", "Review"], who: "Every sandbox", text: "Runs once in each new sandbox, before the work starts." },
+  { id: "checks", name: "checks.*", does: "proves a change", file: "startup-interface.yaml", example: ["actions:", "  checks.size:", "    argv: [sh, scripts/size-report.sh]"], users: ["Checks"], who: "Checks", text: "Runs on a clean copy with the patch. Exit code 0 passes. Anything else goes back to the builder, with the output. Any command works, also your own script." },
+  { id: "report", name: "checks.* + report", does: "proves scenarios", file: "startup-interface.yaml", example: ["actions:", "  checks.e2e:", "    argv: [mise, run, \"e2e:test\"]", "    report: e2e_tests/junit.xml"], users: ["Checks"], who: "Checks", text: "The line also reads the JUnit file. A scenario is proven when its test ran and passed." },
+  { id: "rules", name: "testing.review-policy", does: "rules for reviews", file: "startup-interface.yaml", example: ["resources:", "  testing.review-policy:", "    path: docs/testing-policy.md"], users: ["Review"], who: "Every review", text: "Each review reads it, the plan review too. The one document every startup has to offer." },
+  { id: "product", name: "product.context", does: "what you’re building", file: "startup-interface.yaml", example: ["resources:", "  product.context:", "    path: docs/product.md"], users: ["Build", "Review"], who: "Every model station", text: "Comes with the brief, so a model knows who it’s building for." },
+  { id: "skills", name: "skills", does: "how it’s done here", file: "skills/our-test-style/SKILL.md", example: ["---", "name: our-test-style", "description: How we write tests", "---", "One behaviour per test. …"], users: ["Build", "Review"], who: "Stations that name it", text: "A station asks for it with skills: [our-test-style]. The others never see it." },
+  { id: "agents", name: "AGENTS.md", does: "house rules", file: "AGENTS.md", example: ["# Corner café", "Prices are stored in cents.", "Read docs/architecture.md first."], users: ["Build", "Review"], who: "Every model station", text: "Models are told to read and follow it, and the documents it links." },
+  { id: "line", name: "factory.yaml", does: "its own line", file: "factory.yaml", example: ["version: 1", "name: Corner café", "workflows:", "  feature:", "    # …"], users: ["Build", "Checks", "Review"], who: "The whole run", text: "This startup needs other stations? Then its own line is used instead of the shared one." },
+];
+const paint = (text: string): string => highlight(text)
+  .replace(/checks\.(lint|test)(?=[,\]])/g, '<b data-port="$1">$&</b>').replace(/(?<= )#.*$/, '<i>$&</i>');
+
 const plot = box(-40, 40, -36, 36, -5, 0, "ground");
 const buildings: Record<string, string> = {
   cafe: plot + box(-28, 24, -24, 14, 0, 28) + box(-20, -11, -18, -9, 28, 42) +
@@ -61,15 +79,10 @@ const buildings: Record<string, string> = {
     [[-16, 18, 4], [-2, 18, 4], [-12, 14, 22], [1, 14, 22], [-8, 10, 40]].map(([x, y, z]) => shape("lit", [[x, y, z], [x + 9, y, z], [x + 9, y, z + 6], [x, y, z + 6]])).join(""),
   quiz: plot + shape("plan", [[-26, 18, 0], [22, 18, 0], [22, 18, 30], [-26, 18, 30]]) + shape("plan", [[22, -22, 0], [22, 18, 0], [22, 18, 30], [22, -22, 30]]) + shape("plan", [[-26, -22, 30], [22, -22, 30], [22, 18, 30], [-26, 18, 30]]),
 };
-const stationBlock = box(-34, 34, -27, 27, 0, 24);
-const stationIcons = {
-  Checks: "M9.5 3.5h5 M10.5 3.5v6L5.5 18.2c-.8 1.4 0 2.3 1.4 2.3h10.2c1.4 0 2.2-.9 1.4-2.3L13.5 9.5v-6 M8 15h8",
-  Review: "M16.5 10.5a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M15 15l5.5 5.5 M8 10.7l1.9 1.9 3.3-3.6",
-};
-
 const switches = [
   ...startups.map(({ id }) => `.plug:has(#startup-${id}:checked) [data-startup]:not([data-startup="${id}"])`),
   ...ports.map(({ id }) => `.plug:has(#port-${id}:checked) .result [data-port]:not([data-port="${id}"])`),
+  ...offers.map(({ id }) => `.plug:has(#offer-${id}:checked) .offer-detail:not([data-offer="${id}"])`),
 ].join(",") + "{display:none}" + ports.map(({ id }) =>
   `.plug:has(#port-${id}:checked) .line[data-port~="${id}"]{background:#a9c5df21;box-shadow:inset 3px 0 0 var(--accent)}` +
   `.plug:has(#port-${id}:checked) .line b[data-port="${id}"]{background:var(--accent);color:#131416}`).join("");
@@ -77,7 +90,7 @@ const switches = [
 <section class="plug" id="interface" aria-labelledby="plug-title">
   <div class="section-head">
     <h2 id="plug-title">One line.<br />Any startup.</h2>
-    <p><code>factory.yaml</code> says what has to happen. <code>startup-interface.yaml</code> says how it’s done here: with pnpm, pytest or go. <strong>Plug in another startup. The line stays the same.</strong></p>
+    <p><code>factory.yaml</code> says what has to happen. <code>startup-interface.yaml</code> says how it’s done here: with mise, go or your own script. <strong>Plug in another startup. The line stays the same.</strong></p>
   </div>
 
   <fieldset class="startups">
@@ -95,9 +108,7 @@ const switches = [
     <p class="card-head line-head"><b>The line</b><span>asks by name</span></p>
     <p class="card-head startup-head">{startups.map(startup => <b data-startup={startup.id}>{startup.name}</b>)}<span>answers its way</span></p>
     <p class="signals" aria-hidden="true"><span>request</span><span>answer</span></p>
-    {(["Checks", "Review"] as const).map(station => <svg class={`station ${station.toLowerCase()}`} viewBox="-58 -58 116 100" aria-hidden="true" focusable="false">
-      <g set:html={stationBlock} /><g transform="matrix(1.17 .675 -1.17 .675 0 -24) translate(-12 -12)"><path d={stationIcons[station]} /></g>
-    </svg>)}
+    {(["checks", "review", "security"] as const).map(station => <svg class={`station ${station}`} viewBox="-58 -58 116 100" aria-hidden="true" focusable="false" set:html={stationBlock(station === "checks" ? "Checks" : "Review")} />)}
     <div class="ports" role="radiogroup" aria-label="Follow a connection">
       {ports.map(port => <label class={`port ${port.id}`}>
         <span class="ask"><small>{port.station}</small><input type="radio" name="port" id={`port-${port.id}`} checked={port.id === "test"} /><code set:html={port.name.replace(".", ".<wbr>")} /><i class="lamp" /><i class="jack" /></span>
@@ -123,24 +134,47 @@ const switches = [
     <div class="result" role="status">
       {startups.map(startup => startup.test
         ? <div data-startup={startup.id}>
-            <p data-port="lint"><b>{startup.name}</b> runs <code>{startup.lint.join(" ")}</code> in a clean sandbox. Passed or failed goes back to the line.</p>
+            <p data-port="lint"><b>{startup.name}</b> runs <code>{startup.lint}</code> in a clean sandbox. Passed or failed goes back to the line.</p>
             <p data-port="test"><b>{startup.name}</b> runs its own tests. <code>{startup.report}</code> comes back as proof: every scenario needs a test that ran and passed.</p>
-            <p data-port="policy"><b>{startup.name}</b> hands over <code>{startup.policy}</code>. The reviewer reads it along with the patch.</p>
+            <p data-port="policy"><b>The station says what to judge.</b> {startup.name} only adds what it knows: <code>{startup.policy}</code></p>
           </div>
         : <div data-startup={startup.id} class="refused">
-            <p><b>Refused before the first model call.</b> The line asks for a plug this startup doesn’t have.</p>
+            <p><b>Refused before the first model call.</b> The line asks for a check this startup doesn’t offer.</p>
             <p><code>stations.verify.checks: {startup.slug} offers no checks.test. Available: checks.lint.</code></p>
           </div>)}
+      <ul class="verdicts" data-port="policy" aria-label="Two reviews, two jobs">
+        {reviews.map(review => <li>
+          <p><b>{review.name}</b> “{review.instructions.join(" ")}”</p>
+          <p class="verdict" data-found={review.found}><small>Verdict</small><b>{review.verdict}</b><span>{review.next}</span></p>
+        </li>)}
+      </ul>
     </div>
   </div>
-  <p class="aside">Both files live in the startup’s repository and are read at one pinned commit. The agent that builds isn’t allowed to change them.</p>
+
+  <div class="offers">
+    <h3 id="offers-title">What can a startup offer?</h3>
+    <div class="offer-list" role="radiogroup" aria-labelledby="offers-title">
+      {offers.map((offer, index) => <label><input type="radio" name="offer" id={`offer-${offer.id}`} checked={index === 1} /><i class="jack" /><span><code>{offer.name}</code> <small>{offer.does}</small></span></label>)}
+    </div>
+    {offers.map(offer => <div class="offer-detail" data-offer={offer.id}>
+      <div class="file"><p class="file-name"><span>{offer.file}</span></p><pre class="code" aria-label={`Example for ${offer.name}`}>{offer.example.map(line => <span class="line" set:html={offer.file.endsWith(".md") ? line : highlight(line)} />)}</pre></div>
+      <div class="offer-use"><p class="users" aria-hidden="true">{offer.users.map(station => <svg viewBox="-58 -58 116 100" focusable="false" set:html={stationBlock(station)} />)}</p><p><b>{offer.who}</b></p><p>{offer.text}</p></div>
+    </div>)}
+  </div>
+  <p class="aside">All of it lives in the startup’s repository and is read at one pinned commit. Nothing on offer can deploy: a line ends with a patch, and with you.</p>
 </section>
 <style is:inline set:html={switches}></style>
 
 <style is:global>
+  .plug .verdicts { display: grid; gap: .7rem; width: 100%; margin-top: 1.2rem; list-style: none; text-align: left; } .plug .verdicts li { padding: .8rem .9rem .9rem; border: 1px solid #3a3e44; border-radius: 10px; background: #1b1d20; font-size: .88rem; line-height: 1.5; } .plug .result .verdicts p { font-size: inherit; line-height: inherit; text-align: left; } .plug .verdicts li > p > b { color: var(--text); }
+  .plug .verdict { display: grid; grid-template-columns: 1fr auto; gap: 0 .8rem; margin-top: .6rem; padding: .5rem .8rem; border-radius: 4px 12px 4px 4px; background: #e6e1d8; color: #55585d; } .plug .result .verdict b { color: #1d1f22; grid-column: 1 / -1; } .plug .verdict small { order: -2; } .plug .verdict span { order: -1; color: #1c6b47; font-size: .8rem; } .plug .verdict[data-found] span { color: #a5322e; }
+  .plug .offers { margin-top: clamp(4rem, 9vh, 6rem); } .plug .offers h3 { font-size: clamp(1.7rem, 3vw, 2.6rem); font-weight: 800; letter-spacing: -.05em; text-align: center; }
+  .plug .offer-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; margin-top: 1.8rem; } .plug .offer-list label { position: relative; display: flex; align-items: center; gap: .9rem; min-height: 4.4rem; padding: .7rem 1rem; border: 1px solid #3a3e44; border-radius: 10px; background: #1b1d20; cursor: pointer; transition: border-color .2s, background .2s; } .plug .offer-list label:hover { border-color: #6c727a; } .plug .offer-list label:has(:checked) { border-color: var(--accent); background: #a9c5df1c; } .plug .offer-list label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .plug .offer-list .jack { position: static; flex: none; margin: 0; } .plug .offer-list label:has(:checked) .jack { background: var(--accent); } .plug .offer-list code { display: block; font-size: .88rem; font-weight: 600; overflow-wrap: anywhere; } .plug .offer-list small { color: var(--muted); font-size: .82rem; }
+  .plug .offer-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 4vw, 4rem); align-items: center; margin-top: 1.2rem; } .ai-factory .plug .offer-detail .code { height: 8.4rem; } .plug .offer-use { display: grid; gap: .3rem; min-height: 11rem; align-content: center; } .plug .offer-use p { color: #bcc0c6; line-height: 1.6; } .plug .offer-use b { color: var(--text); font-size: 1.15rem; } .plug .users { --tone: #b7bdc5; display: flex; } .plug .users svg { width: 4rem; margin-right: .3rem; }
   .ai-factory .plug code { font-family: "JetBrains Mono", monospace; }
   .ai-factory .section-head code { white-space: nowrap; color: var(--text); font-size: .88em; }
-  .ai-factory .plug input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .ai-factory :is(.plug, .inside) input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .plug .startups { grid-template-columns: repeat(4, minmax(0, 11rem)); justify-content: center; gap: .6rem; margin-top: 3rem; }
   .plug .startups legend { width: 100%; margin-bottom: .9rem; text-align: center; }
   .plug .startup { --tone: #8d939b; position: relative; display: grid; justify-items: center; gap: .3rem; padding: .7rem .4rem .9rem; border: 1px solid transparent; border-radius: 12px; text-align: center; cursor: pointer; transition: background .2s, border-color .2s; }
@@ -150,8 +184,9 @@ const switches = [
   .plug .startup:has(:checked) svg { filter: none; transform: translateY(-5px); }
   .plug .startup:has(:focus-visible), .plug .port:has(:focus-visible) .ask code { outline: 2px solid var(--accent); outline-offset: 3px; }
   .plug .cafe { --tone: #d98b72; } .plug .plants { --tone: #86bd95; } .plug .invoices { --tone: #8fb0dc; } .plug .quiz { --tone: var(--red); }
-  .plug .t { fill: var(--tone); } .plug .l { fill: color-mix(in srgb, var(--tone) 74%, #131416); } .plug .r { fill: color-mix(in srgb, var(--tone) 52%, #131416); }
-  .plug .t.ground { fill: #32353a; } .plug .l.ground { fill: #25282c; } .plug .r.ground { fill: #1e2023; }
+  .ai-factory svg .t { fill: var(--tone); } .ai-factory svg .l { fill: color-mix(in srgb, var(--tone) 74%, #131416); } .ai-factory svg .r { fill: color-mix(in srgb, var(--tone) 52%, #131416); }
+  .ai-factory svg .icon { fill: none; stroke: #3b3e43; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .ai-factory .plug .t.ground { fill: #32353a; } .ai-factory .plug .l.ground { fill: #25282c; } .ai-factory .plug .r.ground { fill: #1e2023; }
   .plug .lit { fill: #ffe0a3; } .plug .dark { fill: #2a1f1c; } .plug .awning { fill: #b8483f; } .plug .awning.pale { fill: #f5f0e9; } .plug .leaf { fill: #4e9a63; }
   .plug .glass { fill: #bfe6cf3d; stroke: #cfeeda; stroke-width: 1.1; stroke-linejoin: round; } .plug .glass.bright { fill: #bfe6cf66; }
   .plug .plan { fill: #a4a9b00d; stroke: #a4a9b0; stroke-width: 1.2; stroke-dasharray: 4 4; }
@@ -162,8 +197,7 @@ const switches = [
   .plug .card-head { z-index: 1; display: flex; justify-content: space-between; align-items: baseline; padding: 1.1rem 1.4rem .6rem; font-size: 1.15rem; } .plug .card-head span { color: var(--muted); font-size: .85rem; }
   .plug .line-head { grid-area: 1 / 1; } .plug .startup-head { grid-area: 1 / 3; }
   .plug .signals { grid-area: 1 / 2; display: flex; justify-content: center; gap: 1.8rem; align-self: end; color: var(--muted); font-size: .85rem; } .plug .signals span::before { content: ""; display: inline-block; width: 16px; height: 5px; margin-right: .6rem; vertical-align: middle; background: #e9f3fc; } .plug .signals span + span::before { background: var(--green); }
-  .plug .station { --tone: #b7bdc5; z-index: 1; width: 6.2rem; margin-left: .9rem; align-self: center; pointer-events: none; } .plug .station.checks { grid-area: 2 / 1 / 4 / 2; } .plug .station.review { grid-area: 4 / 1; width: 5.2rem; margin-left: 1.4rem; }
-  .plug .station path { fill: none; stroke: #3b3e43; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .plug .station { --tone: #b7bdc5; z-index: 1; width: 6.2rem; margin-left: .9rem; align-self: center; pointer-events: none; } .plug .station.checks { grid-area: 2 / 1 / 4 / 2; } .plug .station:is(.review, .security) { grid-area: 4 / 1; width: 4.1rem; margin: -1.4rem 0 0 .7rem; } .plug .station.security { margin: 1.6rem 0 0 3.4rem; }
   .plug .ports { grid-area: 2 / 1 / 5 / 4; display: grid; grid-template: subgrid / subgrid; }
   .plug .port { z-index: 1; grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; cursor: pointer; }
   .plug .port.test { z-index: 2; }
@@ -190,16 +224,18 @@ const switches = [
   .plug:has(#startup-quiz:checked) :is(.go, .back, .test .cable > path) { display: none; } .plug:has(#startup-quiz:checked) :is(.lamp, .answer code) { animation: none; }
   .plug:has(#startup-quiz:checked) .port .lamp { background: #4c5158; box-shadow: none; } .plug:has(#startup-quiz:checked) .port.test .lamp { background: var(--red); box-shadow: 0 0 0 4px #f1868333; }
   .plug:has(#startup-quiz:checked) .port .answer .jack { background: #6c727a; } .plug:has(#startup-quiz:checked) .port.test .answer .jack { background: #131416; box-shadow: none; outline: 2px dashed var(--red); outline-offset: -2px; }
-  .plug .answer .missing { color: var(--red) !important; }
+  .plug:has(#startup-quiz:checked) .verdicts { display: none; } .plug .answer .missing { color: var(--red) !important; }
 
   .plug .code-box { z-index: 1; min-width: 0; margin: .6rem 1px 1px; border-top: 1px solid var(--line); border-radius: 0 0 13px 13px; overflow: hidden; background: #0e0f11; } .plug .line-code { grid-area: 5 / 1; } .plug .startup-code { grid-area: 5 / 3; }
-  .ai-factory .plug .code { height: 17.1rem; } .plug .line b { border-radius: 3px; font-weight: 400; } .plug .line i { color: #8b9199; font-style: normal; } .plug .answers { display: block; animation: arrive .5s ease-out; }
+  .ai-factory .plug .code { height: 27.2rem; } .plug .line b { border-radius: 3px; font-weight: 400; } .plug .line i { color: #8b9199; font-style: normal; } .plug .answers { display: block; animation: arrive .5s ease-out; }
   @keyframes arrive { from { opacity: 0; transform: translateX(18px); } }
   .plug .result { grid-area: 5 / 2; padding: 3.2rem clamp(1rem, 2.4vw, 2.6rem) 0; text-align: center; font-size: clamp(1rem, 1.35vw, 1.25rem); line-height: 1.55; color: var(--muted); text-wrap: balance; }
   .plug .result :is(b, code) { color: var(--text); } .plug .result code { font-size: .86em; white-space: nowrap; } .plug .refused p + p code { white-space: normal; } .plug .refused b { color: var(--red); } .plug .refused p + p { margin-top: .9rem; font-size: .85rem; } .plug .refused p + p code { color: var(--muted); }
 
   @media (max-width: 1080px) and (min-width: 861px) { .plug .station { display: none; } .plug .ask { padding-left: 1.4rem; } }
+  @media (max-width: 1180px) { .plug .offer-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 860px) {
+    .plug .offer-list { gap: .4rem; } .plug .offer-list label { gap: .6rem; padding: .5rem .6rem; } .plug .offer-list .jack { display: none; } .plug .offer-list code { font-size: .74rem; } .plug .offer-list small { font-size: .74rem; } .plug .offer-detail { grid-template-columns: minmax(0, 1fr); }
     .plug .startups { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .2rem; margin-top: 2rem; } .plug .startup { padding-inline: .1rem; align-content: start; } .plug .startup b { font-size: .75rem; } .plug .startup small { font-size: .62rem; }
     .plug .patch { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto auto 84px auto auto auto; margin-top: 1rem; }
     .plug .line-card { grid-area: 1 / 1 / 4 / 4; } .plug .startup-card { grid-area: 5 / 1 / 8 / 4; } .plug :is(.station, .signals) { display: none; }

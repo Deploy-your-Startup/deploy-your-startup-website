@@ -1,0 +1,196 @@
+---
+// What a run records at each visit: artifacts in, steps, artifacts out, and which
+// knob an observation leads to. Words and layout follow the Factory's run report
+// and docs/factory-concepts.md of the template. Works without JavaScript.
+import { stationBlock } from "../factory/iso";
+import type { StationName } from "../factory/iso";
+import { highlight } from "../factory/line";
+
+interface Artifact { label: string; digest: string; note: string; by?: string; content?: string[] }
+interface Step { text: string; notice?: string }
+interface Command { name: string; command: string; time: string; output: string; notice?: string }
+interface Notice { id: string; title: string; lead?: string; text: string; knob: string; value: string; angle: number; diff: string[] }
+interface Visit {
+  id: string; station: StationName; round: number; state: "passed" | "failed" | "retry"; result: string;
+  inputs: string[]; outputs: string[]; marked?: Record<string, string>;
+  commands?: Command[]; did?: string; steps?: Step[]; note?: Step; facts?: [string, string, string?][];
+  ran: [string, string, string?][]; notices: Notice[];
+}
+
+const artifacts: Record<string, Artifact> = {
+  task: { label: "Brief", digest: "c6a8da4c5eac", note: "Show holiday hours" },
+  scenarios: { label: "Scenarios", digest: "0fc1be5a4058", note: "3 scenarios" },
+  skill: { label: "Skill deploy-your-startup", digest: "e9a280dedb96", note: "SKILL.md" },
+  interface: { label: "Startup interface", digest: "2769e0f31278", note: "startup-interface.yaml" },
+  patch1: { label: "Candidate patch", digest: "c065bcdd458f", note: "1 file", by: "build-1" },
+  failed: { label: "Failed check evidence", digest: "c096b60bf653", note: "2 of 3 scenarios proven", by: "checks-1" },
+  feedback: { label: "Feedback for the builder", digest: "267cd79711ff", note: "1 open scenario", by: "rework-1", content: ["closed-on-holidays", "No passing test."] },
+  patch2: { label: "Candidate patch", digest: "0d0a838c294b", note: "2 files", by: "build-2" },
+  changes: { label: "Changes since the previous patch", digest: "a884db1e9d47", note: "2 files", by: "build-2", content: ["tests/hours.test.ts", "+test(\"closed on holidays …", "src/hours.ts", "-if (isSunday(day))", "+if (isClosed(day))"] },
+  evidence: { label: "Check evidence", digest: "a59ba7faac45", note: "3 of 3 scenarios proven", by: "checks-2" },
+  verdict: { label: "Review verdict", digest: "506c2697be29", note: "nothing to change", by: "review-2" },
+};
+
+const builder: [string, string][] = [["engine", "claude"], ["model", "claude-haiku-5-5"], ["effort", "medium"]];
+const setup: Command = { name: "setup.tools", command: "mise install", time: "9.2 s", output: "node@24 ✓ installed\npnpm@11 ✓ installed" };
+const lint: Command = { name: "checks.lint", command: "mise run frontend:lint", time: "4.1 s", output: "No problems found" };
+const visits: Visit[] = [
+  { id: "build-1", station: "Build", round: 1, state: "passed", result: "patched",
+    inputs: ["task", "scenarios", "skill"], marked: { skill: "unopened" }, outputs: ["patch1"],
+    commands: [setup], did: "38 steps · 17 commands · 1 file changed · 6 failed",
+    steps: [{ text: " 1  says   I’ll look at how the hours are shown." }, { text: " 2  search hours in src" }, { text: " 3  read   src/hours.ts" }, { text: " 4  edit   src/hours.ts", notice: "steps" }, { text: " 5  run    mise run frontend:test  [failed]", notice: "steps" }, { text: " 6  edit   src/hours.ts", notice: "steps" }, { text: "    … 30 more steps", notice: "steps" }, { text: "37  run    mise run frontend:test", notice: "steps" }, { text: "38  says   Holidays are handled now." }],
+    note: { text: "Not opened: skill deploy-your-startup. It cannot have helped this call.", notice: "unopened" },
+    ran: [...builder, ["time", "6 min 12 s"], ["tokens", "212,480"], ["cost", "$1.14"]],
+    notices: [
+      { id: "unopened", title: "It never opened the skill.", text: "You paid for knowledge nobody read. Tell the station to start there.", knob: "instructions", value: "read first", angle: 60, diff: [" implement:", "+  instructions: Read your skill before you edit."] },
+      { id: "steps", title: "38 steps for one file.", text: "It went in circles. Give the call a limit, or the line a smaller task.", knob: "maxSteps", value: "25", angle: -40, diff: [" implement:", "+  maxSteps: 25"] },
+    ] },
+  { id: "checks-1", station: "Checks", round: 1, state: "failed", result: "failed",
+    inputs: ["interface", "patch1"], outputs: ["failed"],
+    commands: [setup, lint, { name: "checks.test", command: "mise run frontend:test", time: "2 min 38 s", output: "✓ shows hours on a weekday [scenario:weekday-hours]\n✓ is closed on Sunday [scenario:sunday]" }],
+    facts: [["weekday-hours", "Proven"], ["sunday", "Proven"], ["closed-on-holidays", "No passing test", "proof"]],
+    ran: [["checks", "checks.lint, checks.test"], ["time", "2 min 51 s"], ["model calls", "none"]],
+    notices: [{ id: "proof", title: "All checks pass, one scenario has no test.", text: "Green isn’t proof. The builder wrote the code and skipped the test, so change how it starts.", knob: "instructions", value: "test first", angle: 60, diff: [" implement:", "+  instructions: Write the failing test first."] }] },
+  { id: "rework-1", station: "Rework", round: 1, state: "retry", result: "sends it back",
+    inputs: ["failed"], outputs: ["feedback"],
+    facts: [["Open", "closed-on-holidays has no passing test"], ["Same problem as last time", "No"], ["Round", "1 of 3", "rounds"]],
+    ran: [["maxRounds", "3"], ["time", "under 1 s"], ["model calls", "none"]],
+    notices: [{ id: "rounds", title: "Two rounds are left.", text: "Runs that end one round short need more. Runs that never recover need fewer. The same problem twice in a row stops the line anyway.", knob: "rounds", value: "4", angle: 35, diff: [" feature:", "-  maxRounds: 3", "+  maxRounds: 4"] }] },
+  { id: "build-2", station: "Build", round: 2, state: "passed", result: "patched",
+    inputs: ["task", "scenarios", "skill", "patch1", "feedback"], outputs: ["patch2", "changes"],
+    commands: [setup], did: "9 steps · 2 commands · 2 files changed · 1 failed",
+    steps: [{ text: " 1  read   skills/deploy-your-startup/SKILL.md" }, { text: " 2  search test in .", notice: "search" }, { text: " 3  read   package.json", notice: "search" }, { text: " 4  read   tests/menu.test.ts", notice: "search" }, { text: " 5  edit   tests/hours.test.ts" }, { text: " 6  run    mise run frontend:test  [failed]" }, { text: " 7  edit   src/hours.ts" }, { text: " 8  run    mise run frontend:test" }, { text: " 9  says   The new test found a bug. Fixed." }],
+    ran: [...builder, ["time", "1 min 38 s"], ["tokens", "48,900"], ["cost", "$0.27"]],
+    notices: [{ id: "search", title: "Three steps to learn how you write tests.", text: "It finds that out again in every run. Write it down once, as a skill.", knob: "skills", value: "2 skills", angle: 20, diff: [" implement:", "-  skills: [deploy-your-startup]", "+  skills: [deploy-your-startup, our-test-style]"] }] },
+  { id: "checks-2", station: "Checks", round: 2, state: "passed", result: "passed",
+    inputs: ["interface", "patch2"], outputs: ["evidence"],
+    commands: [setup, lint, { name: "checks.test", command: "mise run frontend:test", time: "2 min 36 s", notice: "slow", output: "✓ shows hours on a weekday [scenario:weekday-hours]\n✓ is closed on Sunday [scenario:sunday]\n✓ is closed on holidays [scenario:closed-on-holidays]" }],
+    facts: [["weekday-hours", "Proven"], ["sunday", "Proven"], ["closed-on-holidays", "Proven"]],
+    ran: [["checks", "checks.lint, checks.test"], ["time", "2 min 49 s"], ["model calls", "none"]],
+    notices: [{ id: "slow", title: "Nearly all the time goes into one check.", lead: "So you add a station.", text: "It passed, and you still learn something. Give the quick tests a name in the startup interface, and they can fail first.", knob: "stations", value: "10", angle: 45, diff: [" stations:", "+  verify-fast:", "+    uses: sprowi.verify", "+    checks: [checks.lint, checks.unit]", "+    # …"] }] },
+  { id: "review-2", station: "Review", round: 2, state: "passed", result: "passed",
+    inputs: ["task", "scenarios", "patch2", "evidence"], outputs: ["verdict"],
+    did: "4 steps · 1 command",
+    steps: [{ text: " 1  read   src/hours.ts" }, { text: " 2  run    git diff --stat" }, { text: " 3  read   src/footer.ts" }, { text: " 4  says   Nothing to change." }],
+    ran: [["engine", "claude"], ["model", "claude-sonnet-5-5"], ["effort", "high"], ["time", "2 min 05 s"], ["tokens", "61,300"], ["cost", "$0.88", "untested"]],
+    notices: [{ id: "untested", title: "$0.88, and it never opened a test.", text: "The verdict may be right. But tests are what you wanted judged, so say so.", knob: "instructions", value: "tests first", angle: 60, diff: [" review:", "+  instructions: Read the tests before the code."] }] },
+];
+const nameOf = (id: string | undefined): string => {
+  const visit = visits.find(item => item.id === id);
+  return visit ? `${visit.station}, round ${visit.round}` : "Check the brief";
+};
+const takersOf = (id: string, from: string): Visit[] => visits.slice(visits.findIndex(visit => visit.id === from) + 1).filter(visit => visit.inputs.includes(id));
+
+const switches = visits.map(({ id, notices }) =>
+  `.inside:has(#visit-${id}:checked) .visit:not([data-visit="${id}"]){display:none}` + notices.map(notice =>
+    `.visit:has(#notice-${notice.id}:checked) .turn:not([data-for="${notice.id}"]){display:none}` +
+    `.visit:has(#notice-${notice.id}:checked) [data-notice="${notice.id}"]{--seen:var(--yellow);background-color:var(--seen-back,#f4c57226);box-shadow:inset 3px 0 0 var(--yellow)}`).join("")).join("");
+---
+<section class="inside" id="inside" aria-labelledby="inside-title">
+  <div class="section-head">
+    <h2 id="inside-title">Open any station.<br />See what happened.</h2>
+    <p>Every visit keeps the artifacts that came in, each step inside and the artifacts it handed on. Also when it passed. <strong>You can’t tune what you can’t see.</strong></p>
+  </div>
+
+  <fieldset class="visits">
+    <legend>Open a visit <span class="example">Example run, invented</span></legend>
+    {visits.map((visit, index) => <label data-state={visit.state}>
+      <input type="radio" name="visit" id={`visit-${visit.id}`} checked={index === 0} aria-label={`${visit.station}, round ${visit.round}, ${visit.result}`} />
+      <svg viewBox="-58 -62 116 104" aria-hidden="true" focusable="false"><g set:html={stationBlock(visit.station)} /><path class="pole" d="M52 -18v-28" /><circle class="light" cx="52" cy="-50" r="6" /></svg>
+      <b>{visit.station}</b><small>round {visit.round}</small>
+    </label>)}
+  </fieldset>
+
+  {visits.map(visit => <article class="visit" data-visit={visit.id} aria-label={`${visit.station}, round ${visit.round}`}>
+    <div class="flow">
+      <div class="side in">
+        <h3>In</h3>
+        <ul>{visit.inputs.map(id => <li class="artifact" data-notice={visit.marked?.[id]}>
+          <b>{artifacts[id].label}</b><span>{artifacts[id].note}</span><code>{artifacts[id].digest}</code>
+          {artifacts[id].by ? <label for={`visit-${artifacts[id].by}`}>from {nameOf(artifacts[id].by)}</label> : <span>from {nameOf(undefined)}</span>}
+        </li>)}</ul>
+      </div>
+
+      <div class="machine">
+        <p class="machine-head"><b>{visit.station}</b><span>round {visit.round}</span><span class="status" data-state={visit.state}>{visit.result}</span></p>
+        <div class="machine-body">
+          {visit.commands && <ul class="commands">{visit.commands.map(item => <li data-notice={item.notice}>
+            <p><b>{item.name}</b><code>{item.command}</code><span>{item.time}</span></p><pre>{item.output}</pre>
+          </li>)}</ul>}
+          {visit.steps && <div class="did"><h4>What the model did <span>{visit.did}</span></h4><ol>{visit.steps.map(step => <li data-notice={step.notice}>{step.text}</li>)}</ol></div>}
+          {visit.note && <p class="note" data-notice={visit.note.notice}>{visit.note.text}</p>}
+          {visit.facts && <dl class="facts">{visit.facts.map(([name, value, notice]) => <div data-notice={notice}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}
+        </div>
+        <dl class="ran" aria-label="Ran with and cost">{visit.ran.map(([name, value, notice]) => <div data-notice={notice}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+      </div>
+
+      <div class="side out">
+        <h3>Out</h3>
+        <ul>{visit.outputs.map(id => <li class="artifact">
+          <b>{artifacts[id].label}</b><span>{artifacts[id].note}</span>
+          {artifacts[id].content && <pre>{artifacts[id].content.map(line => <span data-diff={line[0]}>{line}</span>)}</pre>}
+          <code>{artifacts[id].digest}</code>
+          {takersOf(id, visit.id).slice(0, 2).map(taker => <label for={`visit-${taker.id}`}>to {nameOf(taker.id)}</label>)}
+          {id === "verdict" && <span>to the final handoff</span>}
+          {id === "changes" && <span>for you</span>}
+        </li>)}</ul>
+      </div>
+    </div>
+
+    <div class="tuning">
+      <div class="notices" role="radiogroup" aria-label={`What you notice at ${visit.station}, round ${visit.round}`}>
+        <p aria-hidden="true">You notice</p>
+        {visit.notices.map((notice, index) => <label><input type="radio" name={`notice-${visit.id}`} id={`notice-${notice.id}`} checked={index === 0} /><span>{notice.title}</span></label>)}
+      </div>
+      {visit.notices.map(notice => <div class="turn" data-for={notice.id}>
+        <div class="knob" style={`--angle:${notice.angle}deg`}>
+          <svg viewBox="-40 -40 80 80" aria-hidden="true" focusable="false"><path class="travel" d="M-24 24A34 34 0 1 1 24 24" /><circle r="24" /><path class="pointer" d="M0 -10V-21" /></svg>
+          <b>{notice.knob}</b><span>{notice.value}</span>
+        </div>
+        <div><p><b>{notice.lead ?? `So you turn ${notice.knob}.`}</b> {notice.text}</p>
+          <pre class="diff" aria-label={`Change to ${notice.knob}`}>{notice.diff.map(line => <span class="line" data-diff={line[0]}><span>{line[0]}</span><span set:html={highlight(line.slice(1))} /></span>)}</pre></div>
+      </div>)}
+    </div>
+  </article>)}
+  <p class="aside">Did it help? One run can’t tell you. That’s what trial runs are for.</p>
+</section>
+<style is:inline set:html={switches}></style>
+
+<style is:global>
+  .inside .visits { position: relative; isolation: isolate; grid-template-columns: repeat(6, minmax(0, 8.5rem)); justify-content: center; gap: 0; margin-top: 3rem; } .inside .visits legend { width: 100%; margin-bottom: 1rem; text-align: center; } .inside .visits .example { margin-left: .7rem; font-weight: 400; }
+  .inside .visits label { --tone: #5b6068; --light: #aeb8b3; position: relative; display: grid; justify-items: center; padding: .4rem 0 1.1rem; cursor: pointer; } .inside .visits svg { position: relative; width: 6rem; overflow: visible; transition: transform .3s cubic-bezier(.2,.9,.25,1.3); }
+  .inside .visits label + label::before { content: ""; position: absolute; z-index: -1; top: 3.6rem; right: 50%; width: 100%; height: 0; border-top: 2px dashed #43484f; }
+  .inside .visits b { font-size: .95rem; font-weight: 600; } .inside .visits small { color: var(--muted); font-size: .78rem; } .inside .pole { stroke: #6c727a; stroke-width: 2; } .inside .light { fill: var(--light); }
+  .inside .visits [data-state="failed"] { --light: var(--red); } .inside .visits [data-state="retry"] { --light: var(--yellow); } .inside .visits label:hover { --tone: #868c94; } .inside .visits label:has(:checked) { --tone: #dfe3e8; } .inside .visits label:has(:checked) svg { transform: translateY(-7px); }
+  .inside .visits label:has(:focus-visible), .inside .notices label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+
+  .inside .flow { display: grid; grid-template-columns: minmax(0, 15.5rem) minmax(0, 1fr) minmax(0, 15.5rem); gap: 3.2rem; align-items: center; }
+  .inside .side h3 { margin-bottom: .8rem; font-size: 1.7rem; font-weight: 800; letter-spacing: -.05em; } .inside .side ul { display: grid; gap: .7rem; list-style: none; }
+  .inside .artifact { --seen-back: #f8dca4; position: relative; display: grid; grid-template-columns: 1fr auto; gap: .1rem .6rem; padding: .7rem .9rem .65rem; border-radius: 4px 14px 4px 4px; background: #e6e1d8; color: #55585d; font-size: .75rem; line-height: 1.5; animation: pass-in .55s cubic-bezier(.2,.8,.3,1) both; }
+  .inside .out .artifact { animation-name: pass-out; animation-delay: .25s; } @keyframes pass-in { from { opacity: 0; transform: translateX(-34px); } } @keyframes pass-out { from { opacity: 0; transform: translateX(-50px); } }
+  .inside .artifact > b { grid-column: 1 / -1; color: #1d1f22; font-size: .9rem; line-height: 1.3; } .inside .artifact > span:first-of-type { grid-column: 1 / -1; } .inside .artifact code { color: #1d1f22; font-size: .7rem; line-height: 1.6; } .inside .artifact label { justify-self: end; color: #1f4c74; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; } .inside .artifact label ~ label { grid-column: 2; }
+  .inside .artifact > :is(span:last-child) { justify-self: end; }
+  .inside .artifact::after { content: ""; position: absolute; top: 50%; left: 100%; width: 3.2rem; height: 4px; margin-top: -2px; background: repeating-linear-gradient(90deg, #64809a 0 8px, transparent 8px 16px); animation: belt .9s linear infinite; } .inside .out .artifact::after { left: auto; right: 100%; } @keyframes belt { from { background-position: -16px 0; } }
+  .inside .artifact pre { grid-column: 1 / -1; margin: .35rem 0; padding: .4rem 0; border-radius: 4px; background: #1d1f22; color: #a4a9b0; font: .62rem/1.7 "JetBrains Mono", monospace; white-space: pre; overflow-x: auto; } .inside .artifact pre span { display: block; width: max-content; min-width: 100%; padding-inline: .5rem; } .inside .artifact [data-diff="+"] { background: #64dba02e; color: #d9f5e6; } .inside .artifact [data-diff="-"] { background: #f186832e; color: #fbdcdb; }
+
+  .inside .machine { position: relative; margin-top: 1.6rem; border: 1px solid #4c5158; border-radius: 0 0 14px 14px; background: #1b1d20; } .inside .machine::before { content: ""; position: absolute; inset: -1.6rem -1px auto; height: 1.6rem; background: #34383e; clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%); }
+  .inside .machine-head { display: flex; align-items: baseline; gap: .8rem; padding: 1rem 1.3rem; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .85rem; } .inside .machine-head b { color: var(--text); font-size: 1.25rem; letter-spacing: -.03em; } .inside .machine-head .status { margin-left: auto; }
+  .inside .machine-body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1rem; min-height: 17rem; padding: 1rem 1.3rem 1.2rem; } .inside .commands { display: grid; gap: .5rem; list-style: none; } .inside .commands li, .inside .note, .inside .facts div { padding: .35rem .7rem; border-radius: 5px; transition: background-color .25s; }
+  .inside .commands p { display: flex; flex-wrap: wrap; gap: .1rem .9rem; align-items: baseline; font-size: .84rem; } .inside .commands code { color: var(--muted); font-size: .78rem; } .inside .commands p span { margin-left: auto; color: var(--muted); font-size: .8rem; }
+  .inside .commands pre { margin-top: .25rem; padding: 0; color: #8b9199; font: .7rem/1.6 "JetBrains Mono", monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .inside h4 { margin: 0 0 .5rem; padding-inline: .7rem; font-size: .84rem; } .inside h4 span { margin-left: .6rem; color: var(--muted); font-weight: 400; } .inside .did ol { padding: .6rem 0; border-radius: 8px; background: #0e0f11; list-style: none; overflow-x: auto; } .inside .did li { padding-inline: .9rem; color: #c3c7cd; font: .74rem/1.75 "JetBrains Mono", monospace; white-space: pre; transition: background-color .25s; }
+  .inside .note { color: #d7c7aa; font-size: .82rem; line-height: 1.5; } .inside .facts { display: grid; gap: .2rem; } .inside .facts div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; font-size: .84rem; } .inside .facts dt { color: var(--muted); }
+  .inside .ran { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; padding: .8rem 1.1rem; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px; background: #16171a; } .inside .ran div { padding: .15rem .5rem; border-radius: 4px; } .inside .ran dt { color: var(--muted); font-size: .7rem; } .inside .ran dd { font: .76rem/1.6 "JetBrains Mono", monospace; }
+
+  .inside .tuning { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: 2rem; border: 1px solid #3a3e44; border-radius: 14px; background: #1b1d20; } .inside .notices { display: grid; align-content: center; gap: .5rem; padding: 1.5rem clamp(1rem, 2vw, 1.8rem); } .inside .notices > p { color: var(--muted); font-size: .85rem; }
+  .inside .notices label { padding: .7rem 1rem; border: 1px solid #3a3e44; border-radius: 8px; color: #c3c7cd; font-weight: 600; cursor: pointer; transition: background .2s, border-color .2s; } .inside .notices label:hover { border-color: #6c727a; } .inside .notices label:has(:checked) { border-color: var(--yellow); background: #f4c5721c; color: var(--text); }
+  .inside .turn { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1.4rem; align-items: center; min-height: 13.5rem; padding: 1.5rem clamp(1rem, 2vw, 1.8rem); border-left: 1px solid var(--line); } .inside .turn .knob { --ring: var(--yellow); color: var(--text); } .inside .turn .knob svg { width: 6.4rem; } .inside .turn p { margin-bottom: 1rem; color: #bcc0c6; line-height: 1.55; } .inside .turn p b { color: var(--text); } .inside .turn .diff { min-height: 0; } .inside .turn .line { display: flex; flex-direction: row; justify-content: flex-start; gap: 0; width: auto; white-space: pre-wrap; } .inside .turn .pointer { animation: turn-knob .8s cubic-bezier(.3,1.5,.5,1); } @keyframes turn-knob { from { transform: rotate(-130deg); } }
+
+  @media (max-width: 1180px) { .inside .flow { grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) minmax(0, 12rem); gap: 1.6rem; } .inside .artifact::after { width: 1.6rem; } .inside .artifact :is(label, label ~ label), .inside .artifact > span:last-child { grid-column: 1 / -1; justify-self: start; } }
+  @media (max-width: 860px) {
+    .inside .visits { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 2rem; } .inside .visits svg { width: 100%; } .inside .visits label + label::before { top: 2rem; } .inside .visits b { font-size: .72rem; } .inside .visits small { font-size: .64rem; }
+    .inside .flow { grid-template-columns: minmax(0, 1fr); gap: 1rem; } .inside .side ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; } .inside .side h3 { font-size: 1.3rem; margin-bottom: .5rem; } .inside .artifact { align-content: start; padding: .6rem .7rem; } .inside .artifact > b { font-size: .8rem; } .inside .artifact::after { display: none; } .inside .artifact:has(pre) { grid-column: 1 / -1; }
+    .inside .machine-body { min-height: 0; padding: .8rem .6rem 1rem; } .inside .did li { font-size: .68rem; } .inside h4 span { display: block; margin: .2rem 0 0; }
+    .inside .tuning { grid-template-columns: minmax(0, 1fr); margin-top: 1rem; } .inside .turn { grid-template-columns: 5rem minmax(0, 1fr); gap: 1rem; border-left: 0; border-top: 1px solid var(--line); } .inside .turn .knob svg { width: 4.4rem; } .inside .turn > div:last-child { display: contents; } .inside .turn p { margin: 0; } .inside .turn .diff { grid-column: 1 / -1; } .inside .did li { padding-left: 11.5ch; text-indent: -10.5ch; white-space: pre-wrap; overflow-wrap: anywhere; } .inside .side li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+</style>
