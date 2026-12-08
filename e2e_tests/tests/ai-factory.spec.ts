@@ -5,7 +5,7 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await page.getByRole("link", { name: "Write your own AI factory" }).click();
-    await expect(page).toHaveTitle("Write your own AI factory — Deploy Your Startup");
+    await expect(page).toHaveTitle("AI factory | Deploy Your Startup");
     const status = page.locator("#story-status");
     const pallet = page.locator("#story-hall [data-pallet]");
     const steps = page.getByRole("region", { name: "Follow one change down the line." }).getByRole("listitem");

@@ -6,7 +6,7 @@ test("GIVEN a built site WHEN a visitor opens the homepage THEN its content is v
   const response = await page.goto("/");
   // THEN content and the document title are present.
   expect(response?.status()).toBe(200);
-  await expect(page).toHaveTitle(/\S/);
+  await expect(page).toHaveTitle("Deploy Your Startup");
   await expect(page.locator("main")).toBeVisible();
   await expect(page.locator("main")).not.toHaveText("");
 });
@@ -25,10 +25,13 @@ test("GIVEN a mobile visitor WHEN the homepage opens THEN its content fits the v
 test("GIVEN a new user WHEN opening get-started THEN the command includes their Factory workspace", async ({ page }) => {
   // GIVEN the production build, WHEN a visitor opens onboarding.
   await page.goto("/get-started");
+  await expect(page).toHaveTitle("Get started | Deploy Your Startup");
   // THEN the visible instructions explain the workspace and offer the installer handoff.
   await expect(page.getByText(/your own Factory workspace and your first project/).first()).toBeVisible();
   await expect(page.locator("#onboarding-code")).toContainText("bash -s -- --onboard");
   await expect(page.getByRole("button", { name: "Copy paste into your terminal command", exact: false })).toBeVisible();
+  await page.getByText("Only need a landing page first?", { exact: true }).click();
+  await expect(page.locator("#pitch-code")).toHaveText(/startup bootstrap --kind pitch$/);
 });
 
 test("GIVEN the harness section WHEN a visitor scrolls to it THEN the rocket ships to an app", async ({ page }) => {

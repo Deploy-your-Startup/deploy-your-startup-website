@@ -1,7 +1,25 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync, statSync } from "node:fs";
+import { globSync, readFileSync, statSync } from "node:fs";
+
+test("GIVEN the production build WHEN opening any page THEN its tab identifies the page without a long dash", () => {
+  execFileSync("npm", ["run", "build"], { cwd: new URL("../", import.meta.url), stdio: "pipe" });
+  const dist = new URL("../dist/", import.meta.url);
+  const pages = globSync("**/*.html", { cwd: dist });
+  assert.ok(pages.includes("index.html"));
+
+  for (const path of pages) {
+    const html = readFileSync(new URL(path, dist), "utf8");
+    const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
+    const title = head.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1].trim();
+    assert.ok(title, `Missing page title in ${path}`);
+    assert.doesNotMatch(title, /[–—]|&(?:[mn]dash;|#0*821[12](?!\d)|#x0*201[34](?![a-f\d]))/i, path);
+    if (path !== "index.html") {
+      assert.doesNotMatch(title, /^Deploy Your Startup\s*(?:$|[|:·-])/i, `Lead with the page name in ${path}`);
+    }
+  }
+});
 
 test("GIVEN someone exploring the Factory WHEN the site builds THEN its overview distinguishes owner repos from shared foundations", () => {
   execFileSync("npm", ["run", "build"], { cwd: new URL("../", import.meta.url), stdio: "pipe" });
@@ -53,10 +71,10 @@ test("GIVEN the get-started page WHEN Astro builds THEN visitors find the landin
   assert.ok(html.indexOf('id="onboarding-code"') < html.indexOf('id="pitch-code"'));
   assert.ok(option);
   assert.ok(html.includes("your own Factory workspace and your first project"));
-  for (const text of ["Only need a landing page first?", "Cloudflare Pages", "install.sh | bash", "gh auth setup-git", "startup bootstrap --kind pitch --template-version v0.1.1"]) {
+  for (const text of ["Only need a landing page first?", "Cloudflare Pages", "install.sh | bash", "gh auth setup-git", "startup bootstrap --kind pitch"]) {
     assert.ok(option.includes(text), `Missing visible content: ${text}`);
   }
-  assert.doesNotMatch(option, /--onboard|startup doctor|Hetzner Cloud/);
+  assert.doesNotMatch(option, /--onboard|--template-version|startup doctor|Hetzner Cloud/);
 });
 
 test("GIVEN the landing page WHEN Astro builds THEN the teaser stays a quiet link that loads its video on demand", () => {

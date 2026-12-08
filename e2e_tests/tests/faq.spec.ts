@@ -8,7 +8,7 @@ for (const width of [1440, 390]) {
     await expect(diagram.getByText("Your computer", { exact: true })).toBeVisible();
     await expect(diagram.getByText("GitHub Actions", { exact: true })).toBeVisible();
     await diagram.getByRole("link", { name: "Explore the FAQ" }).click();
-    await expect(page).toHaveTitle("FAQ — Deploy Your Startup");
+    await expect(page).toHaveTitle("FAQ | Deploy Your Startup");
     const question = page.getByText("Where are passwords and API keys stored?", { exact: true });
     await question.focus();
     await page.keyboard.press("Enter");

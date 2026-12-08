@@ -10,6 +10,11 @@ The two browser checks verify homepage content and mobile layout against the rea
 The scenario definitions live in [browser tests](../e2e_tests/tests/).
 A successful run establishes only the scenarios that actually executed.
 
+The rendered-page suite checks every built HTML title for a nonempty label,
+flags en and em dashes, and catches brand-first labels on subpages. Browser
+scenarios verify the displayed titles on the homepage, Get started, Factory,
+AI factory and FAQ.
+
 ## Coverage to maintain
 
 Add named browser scenarios for changed onboarding/navigation interactions. Build/installer assertions and homepage smoke checks do not establish that every visitor flow works.
