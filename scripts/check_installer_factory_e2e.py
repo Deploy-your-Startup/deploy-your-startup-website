@@ -40,12 +40,17 @@ def main():
             uv = binaries / 'uv'
             uv.write_text('#!/bin/sh\nexec ' + shlex.quote(real_uv) + ' "$@"\n')
             uv.chmod(0o755)
+        # Exercise the CLI-only fallback without attaching to an existing local Hub.
+        docker = binaries / 'docker'
+        docker.write_text('#!/bin/sh\nexit 1\n')
+        docker.chmod(0o755)
         gh = binaries / 'gh'
         gh.write_text("""#!/bin/sh
 case "$*" in
   *--version*) echo 'gh identity boundary' ;;
   'auth status'*) echo "- Token scopes: 'repo', 'workflow', 'read:packages', 'write:packages'" ;;
   'auth setup-git'*) exit 0 ;;
+  'api repos/Deploy-your-Startup/startup-factory-hub --silent') echo 'HTTP 404' >&2; exit 1 ;;
   *api*user*@tsv*) printf '42\\texample-owner\\n' ;;
   *api*user*) echo example-owner ;;
   skill\\ install*|skills\\ install*) exec "$STARTUP_E2E_REAL_GH" "$@" ;;
@@ -115,6 +120,10 @@ esac
         assert 'onboard' in result.stdout
         registry = json.loads(subprocess.check_output(['yq', '-o=json', '.', str(factory / 'projects.yaml')], text=True))
         assert registry['projects'] == []
+        hub = next(entry for entry in registry['tooling'] if entry['name'] == 'startup-factory-hub')
+        checkout = factory / 'projects/tooling' / hub['name']
+        origin = subprocess.check_output(['git', '-C', str(checkout), 'remote', 'get-url', 'origin'], env=environment, text=True).strip()
+        assert origin == hub['repo'] == 'https://github.com/Deploy-your-Startup/startup-factory-hub.git'
         for entry in registry['tooling']:
             assert (factory / 'projects/tooling' / entry['name'] / '.git').is_dir()
         answers = json.loads(subprocess.check_output(['yq', '-o=json', '.', str(factory / '.copier-answers.yml')], text=True))
