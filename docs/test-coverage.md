@@ -86,8 +86,15 @@ verified manually in a full browser, not in CI. Status: covered, playback partia
 
 ## Installer runtime reuse
 
+- `test_release_gate_integration.py` and `test_release_update.py` exercise
+  release selection, separation of test and publish permissions, and
+  reproduction of the tested installer. A changed base, tag commit or
+  digest blocks publication. These tests substitute GitHub API calls
+  locally and perform no pushes or workflow dispatches.
+
 - `test_installer_agent_skill.py`: compatible external uv, incompatible uv with
-  private fallback, reuse of an existing private uv, concise progress and
+  private fallback, rejection of a modified download before execution,
+  reuse of an existing private uv, concise progress and
   preserved failure diagnostics. Successful fallback installs suppress uv download
   chatter, package lists and the internal tool-directory PATH warning; existing pseudo-terminal onboarding scenarios
   remain enabled. Download/account boundaries use local stand-ins.

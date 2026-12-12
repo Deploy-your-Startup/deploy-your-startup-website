@@ -4,19 +4,23 @@ The Deploy workflow checks the latest stable release of
 `Deploy-your-Startup/cli` every six hours. GitHub may delay scheduled runs;
 this is not an immediate release webhook.
 
-The CLI version is pinned in one place: `startup_cli_version` at the top of
-`frontend/public/install.sh`. Each CLI release pins its tested application
-template itself, so neither the installer nor the site names a template version.
+In `frontend/public/install.sh`, `startup_cli_version` names the release
+and `startup_cli_commit` selects its exact Git commit for installation.
+Each CLI release pins its own tested application template.
 
-For a newer `vX.Y.Z` release, it updates only `startup_cli_version`, runs the website's tests and commits the pin to
-`main`. A fresh workflow dispatch then tests and deploys that commit through the
-shared Cloudflare Pages workflow. Dispatch Deploy manually to check sooner.
+The read-only job resolves the new stable tag in the public CLI repository,
+updates both values and runs the website tests. The publishing job checks
+out `main` again, verifies the base commit and resolves the release again.
+A different installer SHA-256 or changed base stops the update. Only this
+job can push the pin and dispatch Deploy. It runs no npm commands and
+downloads no build artifacts. The new workflow run checks the published
+commit before deployment. Dispatch Deploy on `main` to check sooner.
 
 Drafts, prereleases, invalid version tags and versions at or below the current
 pin are skipped. Existing CLI
 installations update only when users rerun the installer.
 
-This uses the website repository's `GITHUB_TOKEN` with `contents: write` and
+Publishing uses the website repository's `GITHUB_TOKEN` with `contents: write` and
 `actions: write`; no cross-repository personal token is needed. The public CLI
 release metadata is read through the GitHub API. Existing Cloudflare credentials
 remain the deployment credentials.
@@ -42,7 +46,11 @@ Factory command; the installer fails clearly if that capability is absent.
 The installer checks an existing `uv` for the required tool-install options.
 It reuses compatible installations without updating them. Otherwise it reuses
 its previous private uv or downloads the pinned fallback into its own directory.
-The launcher uses the selected uv directory for subsequent CLI operations.
+Before running the downloaded script, the installer verifies its SHA-256.
+When updating uv, compare the versioned download with the `uv-installer.sh`
+asset digest from [Astral's release](https://github.com/astral-sh/uv/releases/tag/0.12.23)
+and update the URL and digest together. The launcher uses the selected uv
+directory for subsequent CLI operations.
 
 The CLI remains isolated under `~/.local/share/startup/tools`. Repeating the
 installer no longer forces reinstallation of the same pinned Git release.

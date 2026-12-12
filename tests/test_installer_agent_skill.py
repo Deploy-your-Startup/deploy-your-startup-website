@@ -1,5 +1,7 @@
 """Run the real installer end to end with local stand-ins for downloads."""
+import hashlib
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -58,7 +60,7 @@ esac
 
 
 class InstallerAgentSkillTests(unittest.TestCase):
-    def install(self, *args, skills=True, agents=('.claude',), answers='', factory=True, factory_failure=False, gh='exit 0', existing_uv=False, install_failure=False, private_uv=False):
+    def install(self, *args, skills=True, agents=('.claude',), answers='', factory=True, factory_failure=False, gh='exit 0', existing_uv=False, install_failure=False, private_uv=False, corrupt=False):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             tools, home = root / 'tools', root / 'home'
@@ -95,7 +97,16 @@ cp "$FAKE_STARTUP" "$UV_TOOL_BIN_DIR/startup"
             fake = root / 'startup'
             fake.write_text(STARTUP)
             fake.chmod(0o755)
-            command = ['/bin/bash', str(INSTALLER), *args]
+            # Bind the real checksum check to the local download fixture.
+            fixture = CURL.split("<<'UVINSTALL'\n")[1].rsplit("UVINSTALL\n", 1)[0]
+            installer = root / 'install.sh'
+            installer.write_text(re.sub(r'^  startup_uv_sha256="[a-f0-9]{64}"$',
+                                        f'  startup_uv_sha256="{hashlib.sha256(fixture.encode()).hexdigest()}"',
+                                        INSTALLER.read_text(), flags=re.MULTILINE))
+            if corrupt:
+                with (tools / 'curl').open('a') as curl:
+                    curl.write('echo "touch \\$HOME/executed" >> "$out"\n')
+            command = ['/bin/bash', str(installer), *args]
             if args:
                 # Onboarding reads from the terminal; give it a real pseudo-terminal.
                 # Keep its input open until the installer is done: an early EOF
@@ -113,8 +124,17 @@ cp "$FAKE_STARTUP" "$UV_TOOL_BIN_DIR/startup"
                      'PATH': f'{tools}:{os.environ["PATH"]}',
                      'FAIL_INSTALL': '1' if install_failure else '0', 'ANSWERS': answers, 'FAKE_STARTUP': str(fake), 'FAKE_SKILLS': '1' if skills else '0', 'FAKE_FACTORY': '1' if factory else '0', 'FAKE_FACTORY_FAILURE': '1' if factory_failure else '0'},
             )
+            self.assertFalse((home / 'executed').exists(), 'unverified script ran')
             installed = (home / '.claude/skills/deploy-your-startup').is_dir()
             return result, installed
+
+    def test_changed_uv_download_is_never_executed(self):
+        # GIVEN changed download bytes, WHEN the installer needs the fallback,
+        # THEN it refuses the script before any of its commands run.
+        result, _ = self.install(corrupt=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('uv installer checksum mismatch', result.stderr)
+        self.assertNotIn('Startup CLI is ready', result.stdout)
 
     def test_install_replaces_unusable_uv_with_private_fallback(self):
         # GIVEN uv and uvx already on PATH,

@@ -30,19 +30,16 @@ jobs:
   release:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      actions: write
     outputs:
       deploy: ${{ steps.result.outputs.deploy }}
       sha: ${{ steps.result.outputs.sha }}
+      changed: ${{ steps.update.outputs.changed }}
+      digest: ${{ steps.update.outputs.sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: main
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: "24"
+          persist-credentials: false
       - name: Find the latest stable CLI release
         id: update
         if: github.event_name != 'push'
@@ -51,22 +48,7 @@ jobs:
         run: |
           set -euo pipefail
           gh api repos/Deploy-your-Startup/cli/releases/latest > "$RUNNER_TEMP/cli-release.json"
-          python3 scripts/update_cli_release.py --release "$RUNNER_TEMP/cli-release.json" >> "$GITHUB_OUTPUT"
-      - name: Test and commit a new installer pin
-        if: steps.update.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          ./make.sh test
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add frontend/public/install.sh
-          git commit -m "Update installer to latest stable CLI release"
-          git push origin HEAD:main
-          # Token-authenticated pushes do not trigger another push workflow.
-          # Dispatch a fresh run so the reusable deploy checks out the new SHA.
-          gh workflow run deploy.yml --ref main
+          python3 -I scripts/update_cli_release.py --release "$RUNNER_TEMP/cli-release.json" >> "$GITHUB_OUTPUT"
       - name: Select deployment commit
         id: result
         env:
@@ -78,6 +60,18 @@ jobs:
             echo "deploy=false" >> "$GITHUB_OUTPUT"
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.update.outputs.changed == 'true'
+        with:
+          node-version: "24"
+      - name: Test the candidate installer
+        if: steps.update.outputs.changed == 'true'
+        env:
+          DIGEST: ${{ steps.update.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          ./make.sh test
+          [[ "$(sha256sum frontend/public/install.sh | cut -d' ' -f1)" == "$DIGEST" ]]
 
   test:
     needs: release
@@ -92,6 +86,42 @@ jobs:
           node-version: "24"
       - name: Check installer and landing page
         run: ./make.sh test
+
+  publish-pin:
+    needs: release
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+      needs.release.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+      - name: Verify tested installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED_BASE: ${{ needs.release.outputs.sha }}
+          TESTED_DIGEST: ${{ needs.release.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$TESTED_BASE" ]]
+          gh api repos/Deploy-your-Startup/cli/releases/latest > "$RUNNER_TEMP/cli-release.json"
+          python3 -I scripts/update_cli_release.py --release "$RUNNER_TEMP/cli-release.json" --expected-sha256 "$TESTED_DIGEST"
+      - name: Publish the verified pin and dispatch its deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update installer to latest stable CLI release" -- frontend/public/install.sh
+          git push origin HEAD:main
+          # A token-authenticated push does not trigger a push workflow.
+          gh workflow run deploy.yml --ref main
 
   installer-factory:
     needs: release
