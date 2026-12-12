@@ -1,0 +1,23 @@
+version: 1
+resources:
+  product.context: {path: README.md}
+  testing.review-policy: {path: docs/testing-policy.md}
+  testing.coverage: {path: docs/test-coverage.md}
+actions:
+  setup.browser:
+    argv: [mise, exec, --, ./e2e_tests/make.sh, setup_local]
+  checks.integration:
+    argv: [mise, run, test]
+  checks.docs:
+    argv: [python3, tests/test_agent_links_integration.py]
+  checks.browser:
+    argv:
+      - mise
+      - exec
+      - --
+      - env
+      - PLAYWRIGHT_JUNIT_OUTPUT_FILE=test-results/factory.xml
+      - ./e2e_tests/make.sh
+      - test_e2e
+      - --reporter=list,junit
+    report: e2e_tests/test-results/factory.xml
