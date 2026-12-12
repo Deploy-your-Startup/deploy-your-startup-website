@@ -1,0 +1,25 @@
+version: 1
+extends: hub
+workflows:
+  feature:
+    acceptance: local
+    stations:
+      specify:
+        inputs: [product.context, testing.review-policy]
+      plan_review:
+        inputs: [testing.review-policy, testing.coverage]
+      implement:
+        agent_turns: 100
+        step_seconds: 3600
+      verify:
+        setup: [setup.browser]
+        checks: [checks.integration, checks.docs, checks.browser]
+        step_seconds: 3600
+      review:
+        inputs: [product.context, testing.review-policy, testing.coverage]
+        instructions: >-
+          Assess the local Astro production build and the evidence from the
+          checks on this candidate. Leave live deployment and external
+          provider checks to the operator.
+      rework:
+        inputs: [testing.review-policy, testing.coverage]
