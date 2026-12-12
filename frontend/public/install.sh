@@ -2,9 +2,9 @@
 # Deploy Your Startup installer. Keep the CLI isolated; reuse compatible uv.
 set -euo pipefail
 
-# The only place the CLI version is pinned; scripts/update_cli_release.py
-# advances it on stable releases. Each CLI release pins its tested template.
+# scripts/update_cli_release.py advances the display version and its exact commit together.
 startup_cli_version="v0.1.63"
+startup_cli_commit="78f4599fb10599a00ecdc45a85e8cbaba8916394"
 
 startup_onboard=false
 startup_new_terminal=false
@@ -65,8 +65,13 @@ elif startup_uv_compatible "$startup_root/runtime/bin/uv"; then
   echo "✓ Using existing installer-managed uv"
 else
   echo "→ Installing a compatible uv for Startup CLI…"
+  startup_uv_sha256="b8e6c43099ee9f9a550984d3ad56948457c689e7a99c090b35377234ac241491"
   curl --proto '=https' --tlsv1.2 -fsSL \
     https://astral.sh/uv/0.12.23/install.sh -o "$startup_tmp/uv-install.sh"
+  if [ "$(shasum -a 256 < "$startup_tmp/uv-install.sh" | cut -d ' ' -f1)" != "$startup_uv_sha256" ]; then
+    echo "uv installer checksum mismatch. Installation stopped." >&2
+    exit 1
+  fi
   if ! PATH="$startup_root/runtime/bin:$PATH" \
     UV_UNMANAGED_INSTALL="$startup_root/runtime/bin" \
     sh "$startup_tmp/uv-install.sh" >"$startup_tmp/uv.log" 2>&1; then
@@ -90,7 +95,7 @@ if ! PATH="$startup_root/commands:$PATH" \
   UV_TOOL_DIR="$startup_root/tools" \
   UV_TOOL_BIN_DIR="$startup_root/commands" \
   "$startup_uv" tool install --quiet --managed-python --python 3.14 \
-  "git+https://github.com/Deploy-your-Startup/cli@$startup_cli_version" \
+  "git+https://github.com/Deploy-your-Startup/cli@$startup_cli_commit" \
   >"$startup_tmp/install.log" 2>&1; then
   echo "Startup CLI installation failed:" >&2
   cat "$startup_tmp/install.log" >&2
