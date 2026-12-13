@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import "../factory/hall.css";
+import LinkPreview from "../components/LinkPreview.astro";
 import BrandMark from "../components/BrandMark.astro";
 import CoreParts from "../components/CoreParts.astro";
 import InsideStation from "../components/InsideStation.astro";
@@ -55,8 +56,10 @@ const skyline = renderFactoryFloor([
     <style is:inline set:html={rocketStyle}></style>
     <title>AI factory | Deploy Your Startup</title>
     <meta name="description" content="Coming soon: describe your AI factory in one factory.yaml. Who plans, who builds, what counts as proof and where you decide. The Factory runs the file and draws it." />
-    <meta property="og:title" content="Everyone talks about AI factories. Write one." />
-    <meta property="og:description" content="One factory.yaml. The Factory runs it and draws it. Coming soon." />
+    <LinkPreview
+      title="Everyone talks about AI factories. Write one."
+      description="One factory.yaml. The Factory runs it and draws it. Coming soon."
+    />
   </head>
   <body class="ai-factory">
     <header class="top">

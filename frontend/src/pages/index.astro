@@ -2,10 +2,12 @@
 import "../styles/global.css";
 import Command from "../components/Command.astro";
 import Rocket from "../components/Rocket.astro";
+import LinkPreview from "../components/LinkPreview.astro";
 import BrandMark from "../components/BrandMark.astro";
 import DeploymentFlow from "../components/DeploymentFlow.astro";
 import { onboardingCommand } from "../config";
 
+const description = "Harness engineering for startups. AI-native projects with reusable agent instructions, tools and checks. Start in your terminal and deploy in your own accounts.";
 const baseDomain = "deploy-your-startup.com";
 ---
 
@@ -22,10 +24,8 @@ const baseDomain = "deploy-your-startup.com";
       rel="stylesheet"
     />
     <title>Deploy Your Startup</title>
-    <meta
-      name="description"
-      content="Harness engineering for startups. AI-native projects with reusable agent instructions, tools and checks. Start in your terminal and deploy in your own accounts."
-    />
+    <meta name="description" content={description} />
+    <LinkPreview title="Deploy Your Startup" description={description} />
   </head>
   <body class="landing">
     <main class="container landing-content">

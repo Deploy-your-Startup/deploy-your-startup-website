@@ -154,3 +154,17 @@ test("GIVEN an unreleased Factory line WHEN the site builds THEN its page is ann
     assert.match(readFileSync(new URL(`../dist/${path}`, import.meta.url), "utf8"), /href="\/ai-factory"/);
   }
 });
+
+test("GIVEN a shared homepage or AI factory link WHEN a crawler reads the built page THEN it finds a published preview image", () => {
+  execFileSync("npm", ["run", "build"], { cwd: new URL("../", import.meta.url), stdio: "pipe" });
+  const dist = new URL("../dist/", import.meta.url);
+  for (const path of ["index.html", "ai-factory/index.html"]) {
+    const head = readFileSync(new URL(path, dist), "utf8").split("</head>")[0];
+    const image = head.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+    assert.ok(image, `Missing og:image in ${path}`);
+    const url = new URL(image);
+    assert.equal(url.origin, "https://deploy-your-startup.com");
+    assert.ok(statSync(new URL(url.pathname.slice(1), dist)).size > 0);
+    assert.match(head, /<meta property="og:image:alt" content="[^"]+"/);
+  }
+});
