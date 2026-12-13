@@ -70,7 +70,7 @@ const skyline = renderFactoryFloor([
         <p class="lead">One file says who plans, who builds, what counts as proof and where you decide. The Factory runs that file. <strong>And draws it.</strong></p>
         <div class="stage">
           <div class="file">
-            <p class="file-name"><span>factory.yaml</span><span>you write this</span></p>
+            <p class="file-name"><span>factory.yaml</span><span>design example</span></p>
             <pre id="hero-yaml" class="code" tabindex="0" aria-label="Example factory.yaml">{yaml.map(line => <span class="line" data-yaml={line.station} set:html={highlight(line.text) || " "} />)}</pre>
           </div>
           <div class="hall" role="group" aria-label="The factory hall drawn from this file">
@@ -143,6 +143,21 @@ const skyline = renderFactoryFloor([
 
       <TrialRuns />
 
+      <section class="vision" aria-labelledby="chat-title">
+        <div class="section-head">
+          <h2 id="chat-title">Tell the factory what to change.</h2>
+          <p>Pick a station and start a conversation. The agent drafts the changes to <code>factory.yaml</code> and <code>startup-interface.yaml</code>. See which stations change, review the diff and decide what to keep.</p>
+        </div>
+        <div class="file">
+          <p class="file-name"><span>Plan review</span><span>Design preview</span></p>
+          <div class="chat-example">
+            <p><strong>You</strong> “For this run, challenge my assumptions before I approve the plan. Add a second code review and allow two rounds of rework.”</p>
+            <p><strong>Factory</strong> “I’ll use the Grill me skill during plan review. Both reviewers will check the same commit. If two fixes still leave issues, the line will stop. Your default line stays as it is.”</p>
+          </div>
+        </div>
+        <p>Try a skill, wire in a project script or remove an optional step. When a change works, save it for the next feature.</p>
+      </section>
+
       <section class="vision" aria-labelledby="vision-title">
         <div class="section-head">
           <h2 id="vision-title">One hall per startup.<br />One skyline for all of them.</h2>
@@ -186,6 +201,10 @@ const skyline = renderFactoryFloor([
   /* The hall is as high as the rest of the window, so the launch is in view. */
   @media (min-width: 861px) { .ai-factory .stage { --rest: max(25rem, 100svh - 9.7rem - 1.34 * var(--title)); } .ai-factory .stage .hall { justify-self: center; width: min(100%, var(--rest) * 1.35); margin-top: -5.5rem; } .ai-factory .stage .file { margin-top: 1rem; } .ai-factory .stage .code { height: calc(var(--rest) - 10.5rem); min-height: 18rem; } }
 
+  .ai-factory .chat-example { padding: clamp(1rem, 3vw, 2.5rem); max-width: 76ch; font-size: 1.15rem; line-height: 1.6; }
+  .ai-factory .chat-example strong { display: block; color: #aad1ee; }
+  .ai-factory .chat-example p + p { margin-top: 1.5rem; }
+  .ai-factory .vision code { overflow-wrap: anywhere; }
   .ai-factory .file { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #0e0f11; }
   .ai-factory .file-name { display: flex; justify-content: space-between; padding: .8rem 1.1rem; border-bottom: 1px solid var(--line); font: 600 .75rem "JetBrains Mono", monospace; }
   .ai-factory .file-name span + span { color: var(--muted); font-weight: 400; }

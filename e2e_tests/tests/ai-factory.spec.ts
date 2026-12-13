@@ -8,6 +8,9 @@ for (const width of [1440, 390]) {
     await expect(page).toHaveTitle("AI factory | Deploy Your Startup");
     await expect(page.getByText(/Start with a rough idea/).first()).toBeVisible();
     await expect(page.getByText(/crew: pair/).first()).toBeVisible();
+    const chat = page.getByRole("region", { name: "Tell the factory what to change." });
+    await expect(chat).toContainText("startup-interface.yaml");
+    await expect(chat).toContainText("Your default line stays as it is.");
     const status = page.locator("#story-status");
     const pallet = page.locator("#story-hall [data-pallet]");
     const steps = page.getByRole("region", { name: "Follow one change down the line." }).getByRole("listitem");
