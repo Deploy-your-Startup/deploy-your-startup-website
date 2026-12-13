@@ -1,6 +1,6 @@
 // Moves the rocket through the halls of /ai-factory. Without this script the page
 // still shows every hall, every step and the whole file.
-import { drawHall, findProblem, highlight, outcomeOf, standardLine, toFrames, toYaml } from "./line";
+import { buildLine, drawHall, findProblem, highlight, outcomeOf, standardLine, toFrames, toYaml } from "./line";
 import type { Frame, LineOptions } from "./line";
 
 const isCalm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -115,7 +115,7 @@ async function playVisit(canvas: HTMLElement, options: LineOptions, frame: Frame
     aim(canvas.querySelector<HTMLElement>(".hall-camera")!, canvas.querySelector<SVGAElement>("[data-selected='true']")!, far);
     return true;
   }
-  if (!frame.flight && frame.visit.station !== "stop") {
+  if (!frame.flight) {
     const drives = showFrame(canvas, options, frame, { zoom: near, phase: "work" });
     tell("work");
     if (!await wait(drives + work)) return false;
@@ -253,13 +253,14 @@ function startWorkbench(): void {
     const turn = playing;
     const isOn = (): boolean => turn === playing;
     run!.textContent = "Run it again";
-    for (const frame of toFrames(options)) {
+    const frames = toFrames(options);
+    for (const frame of frames) {
       const { station, status, round } = frame.visit;
       const tell = (moment: "work" | "done" | number): void => {
         const state = moment !== "work" ? outcomeOf(status) : status === "waiting" ? "waiting" : "running";
         if (typeof moment === "number") say(`Lift-off in ${moment}`, "passed");
         else if (frame.flight) say("Lift-off in round 2. Every scenario proven, reviewed, ready for your pull request.", "passed");
-        else if (station === "stop") say("Stopped. One round, one failed check. Give it another round?", "failed");
+        else if (state === "failed" && frame === frames.at(-1)) say(`Stopped at ${buildLine(options)[station].short}. One round, one failed check. Give it another round?`, "failed");
         else say(`${station}${round ? ` · round ${round}` : ""} · ${announcements[state]}`, state);
       };
       markYaml(code!, station);

@@ -53,7 +53,7 @@ export function followWorkpiece(stations: Map<string, Station>): (id: string, st
       passed = passed.filter(item => !way.includes(item));
       parts = partsOf(passed, way);
     }
-    const kind = !isBuilding ? "plan" : station.role === "stop" ? "halt" : parts.length === rocketParts.length ? "ready" : "assembly";
+    const kind = !isBuilding ? "plan" : parts.length === rocketParts.length ? "ready" : "assembly";
     return { during, adds, parts, workpiece: kind };
   };
 }
