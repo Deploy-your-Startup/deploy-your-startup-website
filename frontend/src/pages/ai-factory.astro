@@ -20,7 +20,7 @@ const snippet = (station: string, pattern: RegExp): string[] =>
 
 // frame is the visit of the example run that the hall shows next to the step.
 const steps = [
-  { id: "prepare", frame: 0, title: "It starts with what you want.", text: "A brief and a few scenarios: given this, when that, then this. Both are pinned before anyone starts, so the goal can’t drift.", code: snippet("prepare", /uses|ready/) },
+  { id: "prepare", frame: 0, title: "It starts with what you want.", text: "Start with a rough idea. The AI reads your project and asks one question at a time when it needs your judgment. Together you turn the idea into a brief with testable scenarios.", code: snippet("prepare", /crew|ready/) },
   { id: "plan-review", frame: 1, title: "The plan gets questioned first.", text: "A model reads the brief and looks for gaps while a fix is still one sentence long.", code: snippet("plan-review", /crew|model|findings/) },
   { id: "approve", frame: 2, title: "Then the line stops. For you.", text: "The lamp turns yellow and stays yellow. No code gets written until you say yes.", code: snippet("approve", /crew|approved/) },
   { id: "implement", frame: 3, title: "An agent goes to work.", text: "It builds in a sandbox, on a copy of your code. What moves down the belt is a patch.", code: snippet("implement", /crew|model|patched/) },

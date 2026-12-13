@@ -38,8 +38,8 @@ export function buildLine(options: LineOptions): Record<string, Definition> {
     failed: { to: "stop", artifact: "Build failure" } } });
   const finalReview = options.secondReview ? "second-review" : "handoff";
   const line: Record<string, Definition | false> = {
-    prepare: { uses: "feature.prepare", label: "Check the brief", short: "Brief", crew: "machine", on: {
-      ready: { to: options.planReview ? "plan-review" : afterBrief, artifact: "Pinned brief and checks" },
+    prepare: { uses: "feature.prepare", label: "Refine the brief together", short: "Brief", crew: "pair", on: {
+      ready: { to: options.planReview ? "plan-review" : afterBrief, artifact: "Agreed scope and test scenarios" },
       failed: { to: "stop", artifact: "Preflight findings" } } },
     "plan-review": options.planReview && { uses: "sprowi.plan-review", label: "Review the plan", short: "Plan review", crew: "ai", model: options.reviewer, on: {
       passed: { to: afterBrief, artifact: "Reviewed brief" },
@@ -179,7 +179,7 @@ export function toFrames(options: LineOptions, { isSmooth = false } = {}): Frame
 }
 
 const workFor: Record<string, string> = {
-  "feature.prepare": "scan", "sprowi.plan-review": "inspect", "factory.approval": "stamp", "sprowi.implement": "build",
+  "feature.prepare": "think", "sprowi.plan-review": "inspect", "factory.approval": "stamp", "sprowi.implement": "build",
   "sprowi.verify": "test", "sprowi.review": "inspect", "factory.rework": "repair",
 };
 
