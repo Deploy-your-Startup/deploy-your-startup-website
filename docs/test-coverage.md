@@ -161,3 +161,9 @@ remain enabled.
   or `frontend/src/factory/hall.mjs` changes.
 
 AI Factory · The desktop and mobile walkthroughs show shared brief refinement before approval (ai-factory.spec.ts).
+
+## Link previews
+
+The shared-link integration test checks the homepage and AI factory build for
+an absolute Open Graph image URL, a nonempty image file and alternative text.
+LinkedIn caching and rendering remain unverified until publication.
