@@ -1,0 +1,76 @@
+version: 1
+name: My AI factory
+workflows:
+  feature:
+    entry: prepare
+    maxRounds: 3
+    budget:
+      claude: { costUsd: 5 }
+    stations:
+      prepare:
+        uses: feature.prepare
+        label: Refine the brief together
+        short: Brief
+        crew: pair
+        on:
+          ready: { to: plan-review, artifact: Agreed scope and test scenarios }
+          failed: { to: stop, artifact: Preflight findings }
+      plan-review:
+        uses: sprowi.plan-review
+        label: Review the plan
+        short: Plan review
+        crew: ai
+        model: claude-sonnet-5-5
+        on:
+          passed: { to: approve, artifact: Reviewed brief }
+          findings: { to: prepare, artifact: Brief with open points }
+          failed: { to: stop, artifact: Plan review failure }
+      approve:
+        uses: factory.approval
+        label: Approve the brief
+        short: Approve
+        crew: human
+        on:
+          approved: { to: implement, artifact: Approved brief }
+          rejected: { to: stop, artifact: Reason for rejection }
+      implement:
+        uses: sprowi.implement
+        label: Build the change
+        short: Build
+        crew: ai
+        model: claude-haiku-5-5
+        on:
+          patched: { to: verify, artifact: Candidate patch }
+          failed: { to: stop, artifact: Build failure }
+      verify:
+        uses: sprowi.verify
+        label: Run checks and prove scenarios
+        short: Checks
+        crew: machine
+        on:
+          passed: { to: review, artifact: Checked patch and evidence }
+          failed: { to: rework, artifact: Failed check or open scenario }
+          exhausted: { to: stop, artifact: Failed check on the last round }
+      review:
+        uses: sprowi.review
+        label: Review the change
+        short: Review
+        crew: ai
+        model: claude-sonnet-5-5
+        on:
+          passed: { to: handoff, artifact: Verified patch }
+          findings: { to: rework, artifact: Review findings }
+          failed: { to: stop, artifact: Review failure }
+      rework:
+        uses: factory.rework
+        label: Rework
+        short: Rework
+        crew: machine
+        on:
+          retry: { to: implement, artifact: Feedback for the next round }
+          failed: { to: stop, artifact: Could not forward evidence }
+      handoff:
+        uses: factory.handoff
+        label: Verified patch ready
+        short: Handoff
+        crew: machine

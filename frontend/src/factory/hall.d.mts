@@ -20,3 +20,5 @@ interface Workshop { label: string; href: string; status: string; statusLabel: s
 
 export function renderHallScene(scene: Scene, options: HallOptions): { markup: string; ratio: string; aspect: string };
 export function renderFactoryFloor(workshops: Workshop[], options: { html: (value: unknown) => string; title: string }): string;
+
+export function crewIcon(crew: string): string;

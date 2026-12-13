@@ -135,7 +135,8 @@ test("GIVEN an unreleased Factory line WHEN the site builds THEN its page is ann
   const file = page.match(/<pre id="hero-yaml"[\s\S]*?<\/pre>/)?.[0] ?? "";
   const hall = page.match(/id="hero-hall"[\s\S]*?data-pallet/)?.[0] ?? "";
   const stations = new Set([...file.matchAll(/data-yaml="([a-z-]+)"/g)].map(([, id]) => id));
-  assert.equal(stations.size, 9);
+  assert.equal(stations.size, 8);
+  assert.ok(!stations.has("stop"));
   assert.equal(hall.match(/data-site="/g)?.length, stations.size);
   // THEN every startup answers the line in its own file, except the one without tests.
   const answers = page.match(/aria-label="The startup’s startup-interface.yaml"[\s\S]*?<\/pre>/)?.[0].replace(/<[^>]+>/g, "") ?? "";

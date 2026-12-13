@@ -25,49 +25,45 @@ export interface Visit { station: string; status: string; round?: number }
 export interface Frame extends Workpiece { visit: Visit; states: Record<string, string>; travelled: string[]; flight: boolean }
 
 export const models = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"];
+declare const __FACTORY_EXAMPLE__: {
+  version: number; name: string;
+  workflows: { feature: { entry: string; maxRounds: number; budget: { claude: { costUsd: number } }; stations: Record<string, Definition> } };
+};
+const example = __FACTORY_EXAMPLE__;
+const feature = example.workflows.feature;
 export const standardLine: LineOptions = {
-  planReview: true, approval: true, review: true, secondReview: false, splitBuild: false,
-  maxRounds: 3, costUsd: 5, builder: models[0], reviewer: models[1],
+  planReview: Boolean(feature.stations["plan-review"]), approval: Boolean(feature.stations.approve),
+  review: Boolean(feature.stations.review), secondReview: false, splitBuild: false,
+  maxRounds: feature.maxRounds, costUsd: feature.budget.claude.costUsd,
+  builder: feature.stations.implement.model!, reviewer: feature.stations.review.model!,
 };
 
 export function buildLine(options: LineOptions): Record<string, Definition> {
+  const line: Record<string, Definition> = {};
   const firstBuild = options.splitBuild ? "backend" : "implement";
-  const afterBrief = options.approval ? "approve" : firstBuild;
-  const build = (to: string): Pick<Definition, "uses" | "crew" | "model" | "on"> => ({ uses: "sprowi.implement", crew: "ai", model: options.builder, on: {
-    patched: { to, artifact: "Candidate patch" },
-    failed: { to: "stop", artifact: "Build failure" } } });
-  const finalReview = options.secondReview ? "second-review" : "handoff";
-  const line: Record<string, Definition | false> = {
-    prepare: { uses: "feature.prepare", label: "Refine the brief together", short: "Brief", crew: "pair", on: {
-      ready: { to: options.planReview ? "plan-review" : afterBrief, artifact: "Agreed scope and test scenarios" },
-      failed: { to: "stop", artifact: "Preflight findings" } } },
-    "plan-review": options.planReview && { uses: "sprowi.plan-review", label: "Review the plan", short: "Plan review", crew: "ai", model: options.reviewer, on: {
-      passed: { to: afterBrief, artifact: "Reviewed brief" },
-      findings: { to: afterBrief, artifact: "Brief with open points" },
-      failed: { to: "stop", artifact: "Plan review failure" } } },
-    approve: options.approval && { uses: "factory.approval", label: "Approve the brief", short: "Approve", crew: "human", on: {
-      approved: { to: firstBuild, artifact: "Approved brief" } } },
-    implement: !options.splitBuild && { ...build("verify"), label: "Build the change", short: "Build" },
-    backend: options.splitBuild && { ...build("frontend"), label: "Build the backend", short: "Backend", instructions: "Build only the API and its tests." },
-    frontend: options.splitBuild && { ...build("verify"), label: "Build the frontend", short: "Frontend", instructions: "Build only the pages on top of it." },
-    verify: { uses: "sprowi.verify", label: "Run checks and prove scenarios", short: "Checks", crew: "machine", on: {
-      passed: { to: options.review ? "review" : finalReview, artifact: "Checked patch and evidence" },
-      failed: { to: "rework", artifact: "Failed check or open scenario" } } },
-    review: options.review && { uses: "sprowi.review", label: "Review the change", short: "Review", crew: "ai", model: options.reviewer, on: {
-      passed: { to: finalReview, artifact: "Verified patch" },
-      findings: { to: "rework", artifact: "Review findings" },
-      failed: { to: "stop", artifact: "Review failure" } } },
-    "second-review": options.secondReview && { uses: "sprowi.review", label: "Get a second opinion", short: "2nd opinion", look: "shield", crew: "ai", model: models[2], on: {
-      passed: { to: "handoff", artifact: "Twice reviewed patch" },
-      findings: { to: "rework", artifact: "Second review findings" },
-      failed: { to: "stop", artifact: "Second review failure" } } },
-    rework: { uses: "factory.rework", label: "Rework", short: "Rework", crew: "machine", on: {
-      retry: { to: firstBuild, artifact: "Feedback for the next round" },
-      exhausted: { to: "stop", artifact: "Open problem after the last round" } } },
-    handoff: { uses: "factory.handoff", label: "Verified patch ready", short: "Handoff", crew: "machine" },
-    stop: { uses: "factory.stop", label: "Stop", short: "Stop", crew: "machine" },
-  };
-  return Object.fromEntries(Object.entries(line).filter((entry): entry is [string, Definition] => Boolean(entry[1])));
+  for (const [id, station] of Object.entries(structuredClone(feature.stations))) {
+    if ((id === "plan-review" && !options.planReview) || (id === "approve" && !options.approval)) continue;
+    for (const route of Object.values(station.on ?? {})) {
+      if (route.to === "plan-review" && !options.planReview) route.to = "approve";
+      if (route.to === "approve" && !options.approval) route.to = "implement";
+      if (route.to === "implement") route.to = firstBuild;
+      if (route.to === "review" && !options.review) route.to = options.secondReview ? "second-review" : "handoff";
+    }
+    if (station.model) station.model = id === "implement" ? options.builder : options.reviewer;
+    if (id === "implement" && options.splitBuild) {
+      line.backend = { ...structuredClone(station), label: "Build the backend", short: "Backend", instructions: "Build only the API and its tests." };
+      line.backend.on!.patched.to = "frontend";
+      line.frontend = { ...station, label: "Build the frontend", short: "Frontend", instructions: "Build only the pages on top of it." };
+    } else if (id === "review") {
+      if (options.secondReview) {
+        const second = structuredClone(station);
+        if (options.review) station.on!.passed.to = "second-review";
+        if (options.review) line.review = station;
+        line["second-review"] = { ...second, label: "Get a second opinion", short: "2nd opinion", look: "shield", model: models[2] };
+      } else if (options.review) line.review = station;
+    } else line[id] = station;
+  }
+  return line;
 }
 
 // The Factory checks what travels between stations. These are the two rules a
@@ -85,8 +81,8 @@ export function findProblem(options: LineOptions): string | null {
 
 export function toYaml(options: LineOptions): YamlLine[] {
   const lines: YamlLine[] = [
-    { text: "version: 1" }, { text: "name: My AI factory" }, { text: "" }, { text: "workflows:" }, { text: "  feature:" },
-    { text: "    entry: prepare" },
+    { text: `version: ${example.version}` }, { text: `name: ${example.name}` }, { text: "" }, { text: "workflows:" }, { text: "  feature:" },
+    { text: `    entry: ${feature.entry}` },
     { text: `    maxRounds: ${options.maxRounds}` },
     { text: "    budget:" },
     { text: `      claude: { costUsd: ${options.costUsd} }` },
@@ -116,7 +112,7 @@ export const highlight = (text: string): string => html(text)
   .replace(/^( *)([\w.-]+):/, '$1<span class="yk">$2</span>:')
   .replace(/([{,] *)([\w.-]+):/g, '$1<span class="yk">$2</span>:');
 
-const roles: Record<string, string> = { "factory.handoff": "handoff", "factory.stop": "stop" };
+const roles: Record<string, string> = { "factory.handoff": "handoff" };
 
 function sceneOf(options: LineOptions): Scene {
   const stations = new Map(Object.entries(buildLine(options)).map(([id, { look, short, ...station }], index) =>
@@ -128,33 +124,30 @@ function sceneOf(options: LineOptions): Scene {
       if (target) edges.set(`${source.index}:${target.index}`, { key: `${source.index}:${target.index}`, source, target });
     }
   }
-  const spine = [...stations.values()].filter(({ id }) => id !== "rework" && id !== "stop");
+  const spine = [...stations.values()].filter(({ id }) => id !== "rework");
   return { stations, spine, entry: spine[0], edges, travelled: new Set() };
 }
 
 // Round one fails on purpose: that is the part worth showing. A smooth run, which
 // leads to the launch sooner, passes at once.
 export function exampleVisits(options: LineOptions, isSmooth = false): Visit[] {
-  const builds = options.splitBuild ? ["backend", "frontend"] : ["implement"];
-  const build = (round: number): Visit[] => builds.map(station => ({ station, status: "running", round }));
-  const visits: (Visit | false)[] = [
-    { station: "prepare", status: "passed" },
-    options.planReview && { station: "plan-review", status: "passed" },
-    { station: "approve", status: "waiting" },
-    ...build(1),
-    !isSmooth && { station: "verify", status: "failed", round: 1 },
-    !isSmooth && { station: "rework", status: "retry", round: 1 },
-  ];
-  const round = isSmooth ? 1 : 2;
-  if (options.maxRounds < round) visits.push({ station: "stop", status: "failed" });
-  else visits.push(
-    ...(isSmooth ? [] : build(round)),
-    { station: "verify", status: "passed", round },
-    options.review && { station: "review", status: "passed", round },
-    options.secondReview && { station: "second-review", status: "passed", round },
-    { station: "handoff", status: "passed" },
-  );
-  return visits.filter((visit): visit is Visit => Boolean(visit));
+  const line = buildLine(options);
+  const visits: Visit[] = [];
+  let id = feature.entry, round = 1;
+  while (line[id]) {
+    const station = line[id];
+    const building = station.uses === "sprowi.implement";
+    const failed = !isSmooth && station.uses === "sprowi.verify" && round === 1;
+    const event = failed ? (round >= options.maxRounds ? "exhausted" : "failed")
+      : ["ready", "approved", "patched", "passed", "retry"].find(key => station.on?.[key]);
+    const status = failed ? "failed" : building ? "running" : station.crew === "human" ? "waiting" : event === "retry" ? "retry" : "passed";
+    visits.push({ station: id, status, round: building || id === "verify" || id === "rework" || station.uses === "sprowi.review" ? round : undefined });
+    if (!event) break;
+    if (event === "retry") round++;
+    id = station.on![event].to;
+    if (visits.length > Object.keys(line).length * (options.maxRounds + 1)) throw new Error("Invalid example cycle");
+  }
+  return visits;
 }
 
 // The example tells a build and an approval while they last; both end well.

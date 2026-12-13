@@ -8,9 +8,10 @@ import InsideStation from "../components/InsideStation.astro";
 import StartupInterface from "../components/StartupInterface.astro";
 import TrialRuns from "../components/TrialRuns.astro";
 import { drawHall, highlight, html, models, standardLine, toFrames, toYaml } from "../factory/line";
-import { renderFactoryFloor } from "../factory/hall.mjs";
+import { crewIcon, renderFactoryFloor } from "../factory/hall.mjs";
 import { rocketStyle } from "../factory/rocket.mjs";
 
+const crew = { human: "Human", ai: "AI", pair: "Human + AI", machine: "Machine" };
 const yaml = toYaml(standardLine);
 const frames = toFrames(standardLine);
 const firstHall = drawHall(standardLine, undefined, id => `#step-${id}`);
@@ -26,7 +27,7 @@ const steps = [
   { id: "approve", frame: 2, title: "Then the line stops. For you.", text: "The lamp turns yellow and stays yellow. No code gets written until you say yes.", code: snippet("approve", /crew|approved/) },
   { id: "implement", frame: 3, title: "An agent goes to work.", text: "It builds in a sandbox, on a copy of your code. What moves down the belt is a patch.", code: snippet("implement", /crew|model|patched/) },
   { id: "verify", frame: 4, title: "“Done” is not proof.", text: "Your checks run on a clean copy, and every scenario needs a test that passed. One is missing. Red lamp.", code: snippet("verify", /crew|failed/) },
-  { id: "rework", frame: 5, title: "So it goes back. With evidence.", text: "The builder gets the exact failure instead of a vague “try again”. You set how many rounds it has.", code: snippet("rework", /retry|exhausted/) },
+  { id: "rework", frame: 5, title: "So it goes back. With evidence.", text: "The builder gets the exact failure instead of a vague “try again”. You set how many rounds it has.", code: snippet("rework", /retry|failed/) },
   { id: "verify-again", frame: 7, title: "Round two holds.", text: "Same checks, another clean copy. This time every scenario has its proof.", code: snippet("verify", /crew|passed/) },
   { id: "review", frame: 8, title: "Nobody grades their own work.", text: "Another model reads the patch, your rules and the test evidence. Findings would send it back, too.", code: snippet("review", /model|passed|findings/) },
   { id: "handoff", frame: 9, title: "Now it flies.", text: "You get a verified patch with its proof attached. You open the pull request. You merge.", code: snippet("handoff", /uses|label/) },
@@ -78,6 +79,9 @@ const skyline = renderFactoryFloor([
           </div>
           <div class="hall" role="group" aria-label="The factory hall drawn from this file">
             <div class="hall-window"><div class="hall-canvas" id="hero-hall" style={`--scene-ratio:${firstHall.ratio}`}><div class="hall-camera" set:html={firstHall.markup} /></div></div>
+            <ul class="crew-key" aria-label="Who works at each station">
+              {Object.entries(crew).map(([key, label]) => <li><span set:html={crewIcon(key)} />{label}</li>)}
+            </ul>
           </div>
         </div>
       </section>
@@ -200,6 +204,10 @@ const skyline = renderFactoryFloor([
   @keyframes changed { 0%, 35% { background: #64dba033; } }
 
   .ai-factory .hall { min-width: 0; }
+  .ai-factory .crew-key { padding: 0; margin: .4rem auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem 1.2rem; color: var(--muted); font-size: .85rem; }
+  .ai-factory .crew-key li { display: flex; align-items: center; gap: .3rem; }
+  .ai-factory .crew-key span { display: flex; color: #e4e6e9; }
+  @media (max-width: 520px) { .ai-factory .crew-key { display: grid; grid-template-columns: repeat(2, max-content); } }
   .ai-factory .hall-svg .win { fill: #a8987a; stroke: #c9b792; } .ai-factory .hall-svg .star { opacity: .5; }
   .ai-factory .hall-svg .slab-t { fill: #26292d; } .ai-factory .hall-svg .wall-f { fill: #31343a; } .ai-factory .hall-svg .wall-t { fill: #454950; }
   #hero-hall .sign { display: none; }

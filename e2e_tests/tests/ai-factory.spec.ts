@@ -8,6 +8,9 @@ for (const width of [1440, 390]) {
     await expect(page).toHaveTitle("AI factory | Deploy Your Startup");
     await expect(page.getByText(/Start with a rough idea/).first()).toBeVisible();
     await expect(page.getByText(/crew: pair/).first()).toBeVisible();
+    const key = page.getByRole("list", { name: "Who works at each station" });
+    await expect(key.getByRole("listitem")).toHaveText(["Human", "AI", "Human + AI", "Machine"]);
+    await expect(key.locator("svg")).toHaveCount(4);
     const status = page.locator("#story-status");
     const pallet = page.locator("#story-hall [data-pallet]");
     const steps = page.getByRole("region", { name: "Follow one change down the line." }).getByRole("listitem");
@@ -108,8 +111,12 @@ test("GIVEN a single round WHEN the first check fails THEN the rocket stops inst
   await page.goto("/ai-factory");
   await page.getByRole("combobox", { name: "Rounds" }).selectOption("1");
   await page.getByRole("button", { name: "Send a rocket" }).click();
-  await expect(page.getByRole("group", { name: "Your factory hall" }).getByRole("status")).toContainText("Stopped. One round", { timeout: 30_000 });
+  await expect(page.getByRole("group", { name: "Your factory hall" }).getByRole("status")).toContainText("Stopped at Checks. One round", { timeout: 30_000 });
   await expect(page.locator("#bench-hall [data-pallet]")).toHaveAttribute("data-flight", "false");
+  const checks = page.getByRole("group", { name: "Your factory hall" }).getByRole("link", { name: "Run checks and prove scenarios" });
+  await expect(checks).toHaveAttribute("data-selected", "true");
+  await expect(checks).toHaveAttribute("data-state", "failed");
+  await expect(page.locator("#bench-hall [data-site]")).toHaveCount(8);
 });
 
 for (const width of [1440, 375]) {
@@ -148,7 +155,9 @@ for (const width of [1440, 375]) {
     await visit("Rework, round 1").getByText("to Build, round 2").click();
     await expect(visit("Build, round 2").getByText("Changes since the previous patch")).toBeVisible();
     for (const name of ["Checks, round 2", "Review, round 2"]) {
-      await section.getByRole("radio", { name }).check({ force: true });
+      const radio = section.getByRole("radio", { name });
+      await section.locator(".visits label").filter({ has: page.getByRole("radio", { name }) }).click();
+      await expect(radio).toBeChecked();
       await expect(visit(name)).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
