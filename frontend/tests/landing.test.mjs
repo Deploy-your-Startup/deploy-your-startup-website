@@ -61,6 +61,18 @@ test("GIVEN the landing page WHEN Astro builds THEN visitors see the harness and
   assert.ok(readFileSync(new URL("../dist/get-started/index.html", import.meta.url), "utf8").includes("--onboard"));
 });
 
+test("GIVEN a visitor exploring the Factory WHEN the homepage builds THEN it renders the search example as a preview", () => {
+  const html = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
+  const scene = html.match(/<section\b[^>]*id="factory-search-preview"[\s\S]*?<\/section>/)?.[0];
+
+  assert.ok(scene);
+  assert.match(scene, /Illustrative preview/);
+  assert.match(scene, /exit code 1/);
+  assert.match(scene, /open a result from the next search/);
+  assert.match(scene, /href="\/ai-factory"/);
+  assert.doesNotMatch(scene, /<script|<form/);
+});
+
 test("GIVEN the get-started page WHEN Astro builds THEN visitors find the landing-page path next to onboarding", () => {
   // GIVEN the real site, WHEN its production build renders the pages.
   execFileSync("npm", ["run", "build"], { cwd: new URL("../", import.meta.url), stdio: "pipe" });

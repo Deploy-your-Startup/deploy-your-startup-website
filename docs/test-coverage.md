@@ -162,6 +162,17 @@ remain enabled.
 
 AI Factory · The desktop and mobile walkthroughs show shared brief refinement before approval (ai-factory.spec.ts).
 
+## Homepage Factory search preview
+
+- Rendered-page integration checks the preview label, failed check, example
+  measurement and AI Factory destination in `frontend/tests/landing.test.mjs`.
+- Browser E2E checks the blocked handoff beside the agent's ready verdict on
+  desktop, and the owner decision by keyboard, width and onward navigation on
+  mobile without JavaScript in `e2e_tests/tests/factory-search-preview.spec.ts`.
+- Status is covered for the public scene. The illustrated app check and
+  measurement are example content. Input validation and denied access do not
+  apply to the scene.
+
 ## Link previews
 
 The shared-link integration test checks the homepage and AI factory build for

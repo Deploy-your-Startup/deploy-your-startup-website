@@ -1,0 +1,171 @@
+<section class="search-preview" id="factory-search-preview" aria-labelledby="search-preview-title">
+  <header>
+    <p class="preview-label">Illustrative preview</p>
+    <h2 id="search-preview-title">One search fix, two questions.</h2>
+    <p>The Factory enforces checks and requires owner approval. After shipping, could the fix help people find what they need?</p>
+  </header>
+
+  <div class="scene">
+    <div class="search-window">
+      <h3 class="preview-label">Proposed search screen</h3>
+      <p class="query"><span aria-hidden="true">⌕</span> garden tables</p>
+      <div class="empty-state">
+        <p><strong>No results found</strong></p>
+        <p>Try a shorter search, such as “tables”.</p>
+      </div>
+    </div>
+
+    <div class="handoff">
+      <h3 class="preview-label">Before shipping · Verify the change</h3>
+      <details>
+        <summary>
+          <span class="station-symbol" aria-hidden="true">✦</span>
+          <span>Agent proposal <small>Ready for review</small></span>
+        </summary>
+        <p>The agent adds a message and a suggested retry for searches with no matches, then marks its change ready.</p>
+      </details>
+      <details class="blocked">
+        <summary>
+          <span class="station-symbol" aria-hidden="true">!</span>
+          <span>Required browser check <small>Handoff blocked</small></span>
+        </summary>
+        <p>The browser sees a blank results area where the hint should be. The test returns <code>exit code 1</code>. The Factory blocks the handoff.</p>
+      </details>
+      <details>
+        <summary>
+          <span class="station-symbol" aria-hidden="true">○</span>
+          <span>Owner decision <small>Approval pending</small></span>
+        </summary>
+        <p>The owner requests a fix, then decides whether to approve the revised change once its required checks pass.</p>
+      </details>
+    </div>
+
+    <div class="experiment">
+      <h3 class="preview-label">After shipping · Learn from users</h3>
+      <p>The owner could agree up front to measure the share of people who see this screen and <strong>open a result from the next search</strong>.</p>
+    </div>
+  </div>
+
+  <a class="preview-link" href="/ai-factory">Explore the AI Factory <span aria-hidden="true">↗</span></a>
+</section>
+
+<style>
+  .search-preview {
+    margin-top: 3rem;
+    padding: clamp(1.05rem, 3.5vw, 2rem);
+    border: 1px solid #373e47;
+    border-radius: 14px;
+    background: #1c1e21;
+    text-align: left;
+    scroll-margin-top: 1.4rem;
+  }
+  .preview-label {
+    color: var(--accent);
+    font: 0.675rem/1.5 "JetBrains Mono", monospace;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+  h2 {
+    margin-top: 0.45rem;
+    font-size: clamp(1.45rem, 3vw, 2rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+  }
+  p {
+    color: #b7bac0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+  header > p:last-child { margin-top: 0.5rem; }
+  .scene {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 1rem 1.5rem;
+    align-items: start;
+    margin-top: 1.35rem;
+  }
+  .search-window {
+    padding: 1rem;
+    border: 1px solid #373e47;
+    border-radius: 10px;
+    background: #141517;
+  }
+  .query {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.65rem;
+    padding: 0.32rem 0.65rem;
+    border: 1px solid #373e47;
+    border-radius: 6px;
+    background: #202327;
+    font: 0.75rem/1.6 "JetBrains Mono", monospace;
+  }
+  .query span { color: var(--accent); font-size: 1.2rem; line-height: 1; }
+  .empty-state { margin: 0.9rem 0 0.2rem; text-align: center; }
+  strong { color: var(--text); font-weight: 600; }
+  .handoff > h3 { margin-bottom: 0.55rem; }
+  details {
+    margin: 0;
+    border: 1px solid #373e47;
+    border-radius: 8px;
+    background: #18191b;
+  }
+  details + details { margin-top: 0.4rem; }
+  summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.48rem 0.75rem;
+    border-radius: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ""; width: 0.45rem; height: 0.45rem; border-right: 1px solid; border-bottom: 1px solid; transform: rotate(45deg); }
+  details[open] summary::after { transform: rotate(225deg); }
+  summary:hover, details[open] summary { background: #24292f; }
+  summary:focus-visible { outline-offset: 2px; }
+  summary small { display: block; color: #b7bac0; font: 0.7rem/1.5 "JetBrains Mono", monospace; }
+  .station-symbol {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    aspect-ratio: 1;
+    border: 1px solid #394955;
+    border-radius: 6px;
+    background: #202c37;
+    color: var(--accent);
+    font-family: "JetBrains Mono", monospace;
+  }
+  .blocked { border-color: #745846; }
+  .blocked small, .blocked .station-symbol { color: #f0bf99; }
+  .blocked .station-symbol { border-color: #745846; background: #3a2a23; }
+  details p { padding: 0.55rem 0.75rem 0.65rem; }
+  details code { color: #f0bf99; font-size: 0.8rem; }
+  .experiment {
+    grid-column: 1 / -1;
+    padding: 0.8rem 1rem;
+    border-left: 2px solid #6a879f;
+    border-radius: 0 6px 6px 0;
+    background: #20272e;
+  }
+  .experiment p { margin-top: 0.3rem; }
+  .preview-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    margin-top: 0.55rem;
+    font-size: 0.85rem;
+    text-decoration: none;
+  }
+  .preview-link:hover { text-decoration: underline; }
+  @media (max-width: 640px) {
+    .scene { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; margin-top: 1rem; }
+    .search-window { padding: 0.8rem; }
+    .empty-state { margin: 0.6rem 0 0; }
+  }
+</style>
