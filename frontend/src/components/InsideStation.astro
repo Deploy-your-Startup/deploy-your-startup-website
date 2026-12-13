@@ -77,7 +77,7 @@ const visits: Visit[] = [
 ];
 const nameOf = (id: string | undefined): string => {
   const visit = visits.find(item => item.id === id);
-  return visit ? `${visit.station}, round ${visit.round}` : "Check the brief";
+  return visit ? `${visit.station}, round ${visit.round}` : "Refine the brief together";
 };
 const takersOf = (id: string, from: string): Visit[] => visits.slice(visits.findIndex(visit => visit.id === from) + 1).filter(visit => visit.inputs.includes(id));
 

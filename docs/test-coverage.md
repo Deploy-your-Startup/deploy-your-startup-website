@@ -159,3 +159,5 @@ remain enabled.
   every combination of stations, the changes shown next to the opened stations with
   the same validator, and the example startups once with its interface reader. Repeat that when the format of `factory.yaml` or `startup-interface.yaml`
   or `frontend/src/factory/hall.mjs` changes.
+
+AI Factory · The desktop and mobile walkthroughs show shared brief refinement before approval (ai-factory.spec.ts).
