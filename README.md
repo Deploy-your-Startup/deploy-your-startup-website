@@ -47,3 +47,5 @@ environment automatically in a public repository.
 Configure deploy-your-startup.com as a custom domain in the
 Cloudflare Pages project settings — Cloudflare provisions the certificate
 automatically.
+
+[Brand colors and logo exports](frontend/brand/README.md)

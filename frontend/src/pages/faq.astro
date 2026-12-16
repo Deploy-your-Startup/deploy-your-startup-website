@@ -32,6 +32,7 @@ const groups = [
 <!DOCTYPE html>
 <html lang="en">
   <head>
+    <link rel="stylesheet" href="/brand.css" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -84,49 +85,49 @@ const groups = [
 </html>
 
 <style>
-  :global(body.faq-page) { background: #18191b; color: #e7e7e4; padding: 0 1.5rem; --accent-2: #a9c5df; --muted: #aeb2b8; --text: #e7e7e4; }
+  :global(body.faq-page) { background: var(--brand-background); color: #e7e7e4; padding: 0 1.5rem; --accent-2: var(--brand-mark); --muted: #aeb2b8; --text: #e7e7e4; }
   .faq-shell { width: 100%; max-width: 920px; }
   .faq-header { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1.6rem 0; border-bottom: 1px solid #ffffff12; }
   .brand { display: inline-flex; align-items: center; gap: .65rem; text-decoration: none; color: #aeb2b8; font-size: .7rem; }
-  .brand-symbol { width: 45px; color: #a9c5df; transition: transform .25s ease; }
+  .brand-symbol { width: 45px; color: var(--brand-mark); transition: transform .25s ease; }
   .brand-symbol :global(svg) { display: block; width: 100%; }
   .brand:hover .brand-symbol { transform: translate(1px, -2px); }
   .brand strong { display: block; font-size: 1.15rem; font-weight: 600; letter-spacing: -.05em; color: #e7e7e4; }
   .faq-header nav { display: flex; align-items: center; gap: 1.6rem; }
   .faq-header nav a { font-size: .75rem; text-decoration: none; color: #aeb2b8; transition: color .2s; padding-block: .7rem; }
-  .faq-header nav a:last-child { color: #a9c5df; }
+  .faq-header nav a:last-child { color: var(--brand-mark); }
   .faq-header nav a:hover { color: #e7e7e4; }
   .faq-hero { padding: 4.5rem 0 3.5rem; }
-  .eyebrow { font: .6rem "JetBrains Mono", monospace; letter-spacing: .13em; color: #a9c5df; margin-bottom: 1.4rem; }
+  .eyebrow { font: .6rem "JetBrains Mono", monospace; letter-spacing: .13em; color: var(--brand-mark); margin-bottom: 1.4rem; }
   .faq-hero .eyebrow { display: flex; align-items: center; gap: .6rem; }
-  .eyebrow > span { width: 5px; height: 5px; border-radius: 50%; background: #a9c5df; box-shadow: 0 0 0 4px #a9c5df0d; }
+  .eyebrow > span { width: 5px; height: 5px; border-radius: 50%; background: var(--brand-mark); box-shadow: 0 0 0 4px #a9c5df0d; }
   h1 { font-size: clamp(2.7rem, 6vw, 4.4rem); line-height: 1.08; letter-spacing: -.06em; font-weight: 600; background: none; -webkit-text-fill-color: currentColor; margin: 0; }
-  h1 span { color: #a9c5df; }
+  h1 span { color: var(--brand-mark); }
   .intro { color: #aeb2b8; font-size: .9rem; line-height: 1.85; margin-top: 1.5rem; }
   .flow-backlink { display: inline-flex; align-items: center; gap: .7rem; margin-top: 1.5rem; padding-block: .6rem; font-size: .7rem; color: #c1cbd5; text-decoration: none; }
-  .flow-backlink svg { width: 38px; height: 16px; stroke: #a9c5df; stroke-width: 1; }
+  .flow-backlink svg { width: 38px; height: 16px; stroke: var(--brand-mark); stroke-width: 1; }
   .flow-backlink > span { transition: transform .2s; }
   .flow-backlink:hover > span { transform: translate(2px, -2px); }
   .faq-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 3.8rem; border-top: 1px solid #343639; padding-top: 2.5rem; }
   aside { align-self: start; position: sticky; top: 2rem; }
   .topic-nav > p { color: #aeb2b8; font: .55rem "JetBrains Mono", monospace; letter-spacing: .12em; margin-bottom: 1.2rem; }
   .topic-nav a { display: flex; align-items: center; gap: .9rem; font-size: .75rem; text-decoration: none; color: #c3c5c9; padding: .8rem 0; transition: color .2s, transform .2s; }
-  .topic-nav a:hover { color: #a9c5df; transform: translateX(3px); }
+  .topic-nav a:hover { color: var(--brand-mark); transform: translateX(3px); }
   .topic-nav a span { color: #8f9ca9; font: .6rem "JetBrains Mono", monospace; }
   .source-note { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #343639; }
-  .source-note > span { font: .8rem "JetBrains Mono", monospace; color: #a9c5df; }
+  .source-note > span { font: .8rem "JetBrains Mono", monospace; color: var(--brand-mark); }
   .source-note p { font-size: .75rem; line-height: 1.7; margin: .7rem 0 1rem; color: #aeb2b8; }
   .source-note a { display: block; font-size: .65rem; margin-top: .7rem; text-decoration: none; }
   .faq-group { scroll-margin-top: 2rem; margin-bottom: 3rem; }
   .group-heading { display: flex; align-items: baseline; gap: .8rem; margin-bottom: 1.4rem; }
-  .group-heading > span { font: .6rem "JetBrains Mono", monospace; color: #a9c5df; }
+  .group-heading > span { font: .6rem "JetBrains Mono", monospace; color: var(--brand-mark); }
   h2 { font-size: 1.3rem; font-weight: 600; letter-spacing: -.04em; }
   .group-heading p { color: #aeb2b8; font-size: .7rem; line-height: 1.6; margin-top: .45rem; }
   details { margin: 0; border-top: 1px solid #343639; scroll-margin-top: 2rem; }
   details:last-child { border-bottom: 1px solid #343639; }
   summary { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; padding: 1.2rem 0; list-style: none; font-size: .85rem; font-weight: 400; color: #e7e7e4; transition: color .2s; }
   summary::-webkit-details-marker { display: none; }
-  summary:hover, details[open] summary { color: #a9c5df; }
+  summary:hover, details[open] summary { color: var(--brand-mark); }
   .toggle { width: 20px; height: 20px; position: relative; flex-shrink: 0; border: 1px solid #414850; border-radius: 50%; transition: border-color .2s, transform .25s; }
   .toggle::before, .toggle::after { content: ''; width: 7px; height: 1px; position: absolute; left: 5.5px; top: 8.5px; background: currentColor; transition: transform .25s; }
   .toggle::after { transform: rotate(90deg); }
@@ -139,7 +140,7 @@ const groups = [
   .next-step { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 2rem 0; border-top: 1px solid #343639; }
   .next-step .eyebrow { font-size: .55rem; margin-bottom: .7rem; }
   .next-step h2 { font-size: 1.5rem; }
-  .next-step > a { padding: .85rem 1.2rem; background: #a9c5df; border: 1px solid #a9c5df; border-radius: 6px; color: #18212a; text-decoration: none; font-size: .8rem; font-weight: 600; white-space: nowrap; transition: background .2s, transform .2s; }
+  .next-step > a { padding: .85rem 1.2rem; background: var(--brand-mark); border: 1px solid var(--brand-mark); border-radius: 6px; color: #18212a; text-decoration: none; font-size: .8rem; font-weight: 600; white-space: nowrap; transition: background .2s, transform .2s; }
   .next-step > a:hover { background: #c6ddf1; transform: translateY(-2px); }
   .next-step > a span { margin-left: .7rem; }
   footer { flex-direction: row; justify-content: space-between; gap: 1rem; margin: 0; padding: 1.5rem 0 2.5rem; border-top: 1px solid #343639; font-size: .6rem; letter-spacing: 0; line-height: 1.8; text-align: left; }
