@@ -151,7 +151,11 @@ esac
         assert resumed.returncode == 0, resumed.stdout + resumed.stderr
         assert notes.read_text() == 'Preserve my Factory notes.\n'
         assert (home / '.agents/skills/deploy-your-startup/SKILL.md').is_file()
-        assert (factory / '.agents/skills/sprowi-task/SKILL.md').is_file()
+        # Sprowi runs in the Hub. Check the workspace interface used by the CLI.
+        assert (factory / 'scripts/factory-interface.py').is_file()
+        workflow = json.loads(subprocess.check_output(['yq', '-o=json', '.', str(factory / 'factory.yaml')], text=True))
+        assert workflow['extends'] == 'hub'
+        assert workflow['workflows']['feature']['stations']['verify']['checks'] == ['checks.test']
         if (factory / 'skills/idea-personas/SKILL.md').is_file():
             assert (factory / '.agents/skills/idea-personas/SKILL.md').is_file()
         assert 'failed' not in text.lower()
