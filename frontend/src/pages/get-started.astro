@@ -7,6 +7,7 @@ import { onboardingCommand, installCommand, pitchCommand } from "../config";
 <!DOCTYPE html>
 <html lang="en">
   <head>
+    <link rel="stylesheet" href="/brand.css" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -53,17 +54,17 @@ import { onboardingCommand, installCommand, pitchCommand } from "../config";
   </body>
 </html>
 <style>
-  :global(body.start-page) { background: #18191b; color: #e7e7e4; padding: 0 1.5rem; --accent-2: #a9c5df; --muted: #aeb2b8; --text: #e7e7e4; }
+  :global(body.start-page) { background: var(--brand-background); color: #e7e7e4; padding: 0 1.5rem; --accent-2: var(--brand-mark); --muted: #aeb2b8; --text: #e7e7e4; }
   .start-content { width: 100%; max-width: 960px; }
   header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 2rem 0; border-bottom: 1px solid #343639; }
   .brand { display: flex; align-items: center; gap: .7rem; color: #aeb2b8; text-decoration: none; font-size: .8rem; }
-  .brand-symbol { display: block; width: 44px; height: 44px; color: #a9c5df; }
+  .brand-symbol { display: block; width: 44px; height: 44px; color: var(--brand-mark); }
   .brand strong { display: block; color: #e7e7e4; font-size: 1.3rem; letter-spacing: -.04em; }
   .availability, .eyebrow { font: .7rem "JetBrains Mono", monospace; color: #aeb2b8; }
   section { padding: clamp(3rem, 8vw, 6rem) 0 2.5rem; }
   .eyebrow { letter-spacing: .15em; margin-bottom: 1.5rem; }
   h1 { background: none; -webkit-text-fill-color: currentColor; font-size: clamp(2.1rem, 5vw, 3.6rem); line-height: 1.12; letter-spacing: -.055em; margin-bottom: 1.5rem; }
-  h1 span { color: #a9c5df; }
+  h1 span { color: var(--brand-mark); }
   .intro { color: #aeb2b8; line-height: 1.7; font-size: 1rem; margin-bottom: 2rem; }
   .requirements-note { color: #aeb2b8; font-size: .78rem; line-height: 1.8; margin-top: 1.2rem; }
   :global(.start-page .install-shell) { background: #141517; border: 1px solid #41454a; border-radius: 8px; }

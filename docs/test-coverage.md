@@ -169,3 +169,5 @@ an absolute Open Graph image URL, a nonempty image file and alternative text.
 LinkedIn caching and rendering remain unverified until publication.
 
 The AI Factory walkthrough checks all four crew symbols on desktop and mobile. The one-round workbench scenario ends at Checks with a failed lamp and no launch.
+
+The site browser suite checks the gold and blue wordmark on all five pages.

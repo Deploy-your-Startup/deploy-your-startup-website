@@ -48,6 +48,7 @@ const skyline = renderFactoryFloor([
 <!DOCTYPE html>
 <html lang="en">
   <head>
+    <link rel="stylesheet" href="/brand.css" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -170,7 +171,7 @@ const skyline = renderFactoryFloor([
 </html>
 
 <style is:global>
-  body.ai-factory { --accent: #a9c5df; --accent-2: #a9c5df; --text: #eceef0; --muted: #a4a9b0; --green: #64dba0; --yellow: #f4c572; --red: #f18683; --line: #2c2f34; --gutter: clamp(1.25rem, 4vw, 4rem); display: block; padding: 0; background: #131416; color: var(--text); }
+  body.ai-factory { --accent: var(--brand-mark); --accent-2: var(--brand-mark); --text: #eceef0; --muted: #a4a9b0; --green: #64dba0; --yellow: #f4c572; --red: #f18683; --line: #2c2f34; --gutter: clamp(1.25rem, 4vw, 4rem); display: block; padding: 0; background: #131416; color: var(--text); }
   .ai-factory :is(h1, h2, h3) { background: none; -webkit-text-fill-color: currentColor; margin: 0; text-wrap: balance; }
   .ai-factory h2 { font-size: clamp(2.3rem, 5.6vw, 5rem); font-weight: 800; letter-spacing: -.055em; line-height: 1; }
   .ai-factory :is(.lead, .section-head p, .story-head p) { color: var(--muted); font-size: clamp(1rem, 1.25vw, 1.2rem); line-height: 1.65; text-wrap: pretty; }

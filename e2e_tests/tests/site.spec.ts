@@ -81,3 +81,14 @@ for (const width of [1440, 390]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
+
+test("GIVEN the site palette WHEN switching themes THEN the wordmark follows it", async ({ page }) => {
+  for (const path of ["/", "/factory/", "/ai-factory/", "/faq/", "/get-started/"]) {
+    await page.goto(path);
+    const mark = page.locator(".brand-symbol").first();
+    for (const [theme, color] of [["gold", "rgb(255, 206, 116)"], ["blue", "rgb(169, 197, 223)"]]) {
+      await page.evaluate(value => { document.documentElement.dataset.brand = value; }, theme);
+      await expect(mark).toHaveCSS("color", color);
+    }
+  }
+});
