@@ -95,10 +95,7 @@ export function toYaml(options: LineOptions): YamlLine[] {
     add(`        label: ${definition.label}`);
     add(`        crew: ${definition.crew}`);
     if (definition.look) add(`        look: { icon: ${definition.look}, short: ${definition.short} }`);
-    if (definition.model) {
-      add("        engine: claude");
-      add(`        model: ${definition.model}`);
-    }
+    if (definition.model) add(`        model: ${definition.model}`);
     if (definition.instructions) add(`        instructions: ${definition.instructions}`);
     if (definition.on) add("        on:");
     for (const [outcome, route] of Object.entries(definition.on ?? {})) add(`          ${outcome}: { to: ${route.to}, artifact: ${route.artifact} }`);

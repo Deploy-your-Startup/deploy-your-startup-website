@@ -30,7 +30,7 @@ const marks: Record<string, string> = { start: "first setup", kept: "kept", wors
 const steady = (angle: number, value: string): [number, string][] => trials.map(() => [angle, value]);
 const knobs: { name: string; positions: [number, string][] }[] = [
   { name: "stations", positions: steady(30, "9") },
-  { name: "engine", positions: steady(-60, "claude") },
+  { name: "provider", positions: steady(-60, "default") },
   { name: "model", positions: steady(-100, "haiku") },
   { name: "effort", positions: [[-30, "medium"], [-30, "medium"], [45, "high"], [130, "max"], [45, "high"], [45, "high"]] },
   { name: "instructions", positions: trials.map((_, index) => index ? [60, "test first"] : [-130, "none"]) },

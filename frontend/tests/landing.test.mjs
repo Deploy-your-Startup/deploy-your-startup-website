@@ -133,6 +133,10 @@ test("GIVEN an unreleased Factory line WHEN the site builds THEN its page is ann
   assert.doesNotMatch(page, /<input[^>]+type="email"/);
   // THEN every station of the file stands in the hall.
   const file = page.match(/<pre id="hero-yaml"[\s\S]*?<\/pre>/)?.[0] ?? "";
+  const yaml = file.replace(/<[^>]+>/g, "");
+  assert.match(yaml, /model: claude-sonnet-5-5/);
+  assert.doesNotMatch(yaml, /engine:|provider_id:/);
+  assert.match(visible, /uses your default provider/);
   const hall = page.match(/id="hero-hall"[\s\S]*?data-pallet/)?.[0] ?? "";
   const stations = new Set([...file.matchAll(/data-yaml="([a-z-]+)"/g)].map(([, id]) => id));
   assert.equal(stations.size, 8);
