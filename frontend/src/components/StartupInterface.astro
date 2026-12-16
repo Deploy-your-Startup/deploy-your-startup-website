@@ -1,6 +1,6 @@
 ---
 // How a line calls a startup: the stations ask by name, the startup's
-// startup-interface.yaml answers with its own commands. Radio buttons and :has()
+// factory-interface.yaml answers with its own commands. Radio buttons and :has()
 // do the switching, so the picture also works without JavaScript.
 import { box, shape, stationBlock } from "../factory/iso";
 import type { StationName } from "../factory/iso";
@@ -54,11 +54,11 @@ const interfaceFile = (startup: Startup): FileLine[] => [
 
 // Everything a startup can offer, as listed in docs/factory-concepts.md of the template.
 const offers: { id: string; name: string; does: string; file: string; example: string[]; users: StationName[]; who: string; text: string }[] = [
-  { id: "setup", name: "setup.*", does: "prepares the sandbox", file: "startup-interface.yaml", example: ["actions:", "  setup.tools:", "    argv: [mise, install]"], users: ["Build", "Checks", "Review"], who: "Every sandbox", text: "Runs once in each new sandbox, before the work starts." },
-  { id: "checks", name: "checks.*", does: "proves a change", file: "startup-interface.yaml", example: ["actions:", "  checks.size:", "    argv: [sh, scripts/size-report.sh]"], users: ["Checks"], who: "Checks", text: "Runs on a clean copy with the patch. Exit code 0 passes. Anything else goes back to the builder, with the output. Any command works, also your own script." },
-  { id: "report", name: "checks.* + report", does: "proves scenarios", file: "startup-interface.yaml", example: ["actions:", "  checks.e2e:", "    argv: [mise, run, \"e2e:test\"]", "    report: e2e_tests/junit.xml"], users: ["Checks"], who: "Checks", text: "The line also reads the JUnit file. A scenario is proven when its test ran and passed." },
-  { id: "rules", name: "testing.review-policy", does: "rules for reviews", file: "startup-interface.yaml", example: ["resources:", "  testing.review-policy:", "    path: docs/testing-policy.md"], users: ["Review"], who: "Every review", text: "Each review reads it, the plan review too. The one document every startup has to offer." },
-  { id: "product", name: "product.context", does: "what you’re building", file: "startup-interface.yaml", example: ["resources:", "  product.context:", "    path: docs/product.md"], users: ["Build", "Review"], who: "Every model station", text: "Comes with the brief, so a model knows who it’s building for." },
+  { id: "setup", name: "setup.*", does: "prepares the sandbox", file: "factory-interface.yaml", example: ["actions:", "  setup.tools:", "    argv: [mise, install]"], users: ["Build", "Checks", "Review"], who: "Every sandbox", text: "Runs once in each new sandbox, before the work starts." },
+  { id: "checks", name: "checks.*", does: "proves a change", file: "factory-interface.yaml", example: ["actions:", "  checks.size:", "    argv: [sh, scripts/size-report.sh]"], users: ["Checks"], who: "Checks", text: "Runs on a clean copy with the patch. Exit code 0 passes. Anything else goes back to the builder, with the output. Any command works, also your own script." },
+  { id: "report", name: "checks.* + report", does: "proves scenarios", file: "factory-interface.yaml", example: ["actions:", "  checks.e2e:", "    argv: [mise, run, \"e2e:test\"]", "    report: e2e_tests/junit.xml"], users: ["Checks"], who: "Checks", text: "The line also reads the JUnit file. A scenario is proven when its test ran and passed." },
+  { id: "rules", name: "testing.review-policy", does: "rules for reviews", file: "factory-interface.yaml", example: ["resources:", "  testing.review-policy:", "    path: docs/testing-policy.md"], users: ["Review"], who: "Every review", text: "Each review reads it, the plan review too. The one document every startup has to offer." },
+  { id: "product", name: "product.context", does: "what you’re building", file: "factory-interface.yaml", example: ["resources:", "  product.context:", "    path: docs/product.md"], users: ["Build", "Review"], who: "Every model station", text: "Comes with the brief, so a model knows who it’s building for." },
   { id: "skills", name: "skills", does: "how it’s done here", file: "skills/our-test-style/SKILL.md", example: ["---", "name: our-test-style", "description: How we write tests", "---", "One behaviour per test. …"], users: ["Build", "Review"], who: "Stations that name it", text: "A station asks for it with skills: [our-test-style]. The others never see it." },
   { id: "agents", name: "AGENTS.md", does: "house rules", file: "AGENTS.md", example: ["# Corner café", "Prices are stored in cents.", "Read docs/architecture.md first."], users: ["Build", "Review"], who: "Every model station", text: "Models are told to read and follow it, and the documents it links." },
   { id: "line", name: "factory.yaml", does: "its own line", file: "factory.yaml", example: ["version: 1", "name: Corner café", "workflows:", "  feature:", "    # …"], users: ["Build", "Checks", "Review"], who: "The whole run", text: "This startup needs other stations? Then its own line is used instead of the shared one." },
@@ -90,7 +90,7 @@ const switches = [
 <section class="plug" id="interface" aria-labelledby="plug-title">
   <div class="section-head">
     <h2 id="plug-title">One line.<br />Any startup.</h2>
-    <p><code>factory.yaml</code> says what has to happen. <code>startup-interface.yaml</code> says how it’s done here: with mise, go or your own script. <strong>Plug in another startup. The line stays the same.</strong></p>
+    <p><code>factory.yaml</code> says what has to happen. <code>factory-interface.yaml</code> says how it’s done here: with mise, go or your own script. <strong>Plug in another startup. The line stays the same.</strong></p>
   </div>
 
   <fieldset class="startups">
@@ -128,8 +128,8 @@ const switches = [
       <pre class="code" tabindex="0" aria-label="Stations in factory.yaml">{factoryFile.map(line => <span class="line" data-port={line.port} set:html={paint(line.text)} />)}</pre>
     </div>
     <div class="code-box startup-code">
-      <p class="file-name"><span>startup-interface.yaml</span><span>{startups.map(startup => <span data-startup={startup.id}>{startup.slug}</span>)}</span></p>
-      <pre class="code" tabindex="0" aria-label="The startup’s startup-interface.yaml">{startups.map(startup => <span class="answers" data-startup={startup.id}>{interfaceFile(startup).map(line => <span class="line" data-port={line.port} set:html={paint(line.text)} />)}</span>)}</pre>
+      <p class="file-name"><span>factory-interface.yaml</span><span>{startups.map(startup => <span data-startup={startup.id}>{startup.slug}</span>)}</span></p>
+      <pre class="code" tabindex="0" aria-label="The startup’s factory-interface.yaml">{startups.map(startup => <span class="answers" data-startup={startup.id}>{interfaceFile(startup).map(line => <span class="line" data-port={line.port} set:html={paint(line.text)} />)}</span>)}</pre>
     </div>
     <div class="result" role="status">
       {startups.map(startup => startup.test
