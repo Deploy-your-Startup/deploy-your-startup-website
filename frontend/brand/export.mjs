@@ -5,7 +5,10 @@ import palette from "./palette.json" with { type: "json" };
 const selected = process.argv[2] ?? palette.default;
 if (!Object.hasOwn(palette.themes, selected)) throw new Error("Unknown brand palette");
 const output = new URL("../public/", import.meta.url);
-const themes = Object.entries(palette.themes).map(([name, colors]) => {
+// :root and [data-brand] have equal specificity. Emit the fallback first.
+const order = [selected, ...Object.keys(palette.themes).filter(name => name !== selected)];
+const themes = order.map(name => {
+  const colors = palette.themes[name];
   const selector = name === selected ? ":root, " : "";
   const variables = Object.entries({background: palette.background, ...colors})
     .map(([key, value]) => `  --brand-${key}: ${value};`).join("\n");
