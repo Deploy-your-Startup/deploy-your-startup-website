@@ -136,7 +136,7 @@ remain enabled.
 - Browser E2E: the hero builds the rocket up close, counts down and launches in view
   at 1300x900 and 1440x760 without a click;
   the scroll story at 1440px and 390px without horizontal overflow;
-  changing stations, models and rounds updates file and hall; removing the
+  changing stations, models and rounds updates file and hall; model choices use the default provider without writing an engine or provider ID; removing the
   approval or every review is refused; one round ends in a stop; a split build sends
   one rocket through both build stations to lift-off; the three core parts open their
   sections by keyboard; reduced motion; readable content without JavaScript.

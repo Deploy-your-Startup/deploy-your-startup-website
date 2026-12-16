@@ -57,6 +57,7 @@ test("GIVEN the workbench WHEN a visitor changes the line THEN the file and the 
   await expect(hall.getByRole("link", { name: "Get a second opinion" })).toBeVisible();
   await expect(file).toContainText("second-review:");
   await expect(file).toContainText("model: claude-opus-5-5");
+  await expect(file).not.toContainText(/engine:|provider_id:/);
   await page.getByRole("button", { name: "Send a rocket" }).click();
   await expect(hall.getByRole("status")).toContainText("Lift-off in round 2", { timeout: 30_000 });
 });

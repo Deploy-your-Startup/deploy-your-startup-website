@@ -31,7 +31,7 @@ const artifacts: Record<string, Artifact> = {
   verdict: { label: "Review verdict", digest: "506c2697be29", note: "nothing to change", by: "review-2" },
 };
 
-const builder: [string, string][] = [["engine", "claude"], ["model", "claude-haiku-5-5"], ["effort", "medium"]];
+const builder: [string, string][] = [["provider", "default"], ["model", "claude-haiku-5-5"], ["effort", "medium"]];
 const setup: Command = { name: "setup.tools", command: "mise install", time: "9.2 s", output: "node@24 ✓ installed\npnpm@11 ✓ installed" };
 const lint: Command = { name: "checks.lint", command: "mise run frontend:lint", time: "4.1 s", output: "No problems found" };
 const visits: Visit[] = [
@@ -72,7 +72,7 @@ const visits: Visit[] = [
     inputs: ["task", "scenarios", "patch2", "evidence"], outputs: ["verdict"],
     did: "4 steps · 1 command",
     steps: [{ text: " 1  read   src/hours.ts" }, { text: " 2  run    git diff --stat" }, { text: " 3  read   src/footer.ts" }, { text: " 4  says   Nothing to change." }],
-    ran: [["engine", "claude"], ["model", "claude-sonnet-5-5"], ["effort", "high"], ["time", "2 min 05 s"], ["tokens", "61,300"], ["cost", "$0.88", "untested"]],
+    ran: [["provider", "default"], ["model", "claude-sonnet-5-5"], ["effort", "high"], ["time", "2 min 05 s"], ["tokens", "61,300"], ["cost", "$0.88", "untested"]],
     notices: [{ id: "untested", title: "$0.88, and it never opened a test.", text: "The verdict may be right. But tests are what you wanted judged, so say so.", knob: "instructions", value: "tests first", angle: 60, diff: [" review:", "+  instructions: Read the tests before the code."] }] },
 ];
 const nameOf = (id: string | undefined): string => {
