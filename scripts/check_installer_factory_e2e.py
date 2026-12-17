@@ -150,12 +150,25 @@ esac
         resumed = subprocess.run([str(launcher), 'factory', 'init', '--resume'], env=environment, input='n\n', text=True, capture_output=True, check=False, timeout=180)
         assert resumed.returncode == 0, resumed.stdout + resumed.stderr
         assert notes.read_text() == 'Preserve my Factory notes.\n'
-        assert (home / '.agents/skills/deploy-your-startup/SKILL.md').is_file()
-        # Sprowi runs in the Hub. Check the workspace interface used by the CLI.
-        assert (factory / 'scripts/factory-interface.py').is_file()
-        workflow = json.loads(subprocess.check_output(['yq', '-o=json', '.', str(factory / 'factory.yaml')], text=True))
-        assert workflow['extends'] == 'hub'
-        assert workflow['workflows']['feature']['stations']['verify']['checks'] == ['checks.test']
+        # GIVEN a fresh Factory, THEN the agent gets the workload rule and
+        # workflows belong to individual startups, not the portfolio root.
+        skill = home / '.agents/skills/deploy-your-startup/SKILL.md'
+        assert 'Resource requests and limits' in skill.read_text()
+        assert 'docs/testing-policy.md#coding-agent-behavior' in (factory / 'AGENTS.md').read_text()
+        assert not (factory / 'factory.yaml').exists()
+
+        # WHEN the owner declares a test command, THEN the generated project
+        # interface must retain its argument list without executing it.
+        sample = factory / 'projects/startups/contract-check'
+        subprocess.run(['git', 'init', '--quiet', str(sample)], env=environment, check=True)
+        helper = factory / 'scripts/factory-interface.py'
+        command = ['mise', 'run', 'test']
+        subprocess.run([sys.executable, str(helper), sample.name, *command], env=environment, check=True)
+        interfaces = [sample / name for name in ('startup-interface.yaml', 'factory-interface.yaml')]
+        (interface,) = [item for item in interfaces if item.is_file()]
+        contract = json.loads(subprocess.check_output(['yq', '-o=json', '.', str(interface)], text=True))
+        assert contract['version'] == 1
+        assert contract['actions']['checks.test']['argv'] == command
         if (factory / 'skills/idea-personas/SKILL.md').is_file():
             assert (factory / '.agents/skills/idea-personas/SKILL.md').is_file()
         assert 'failed' not in text.lower()
