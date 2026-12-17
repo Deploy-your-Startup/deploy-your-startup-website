@@ -140,7 +140,7 @@ remain enabled.
   approval or every review is refused; one round ends in a stop; a split build sends
   one rocket through both build stations to lift-off; the three core parts open their
   sections by keyboard; reduced motion; readable content without JavaScript.
-- Browser E2E, startup interface: plugging in another startup changes its file and
+- Browser E2E, factory interface: plugging in another startup changes its file and
   commands but not `factory.yaml`, at 1440px and 375px; a connection selected by
   keyboard lights up in both files; two reviews with their own task and verdict; the
   eight things a startup can offer by pointer and keyboard at 1440px and 375px; a
@@ -157,7 +157,7 @@ remain enabled.
   `e2e_tests/tests/ai-factory.spec.ts`. The page does not run the Factory. Its
   files and refusal messages were compared once with the Factory's validator for
   every combination of stations, the changes shown next to the opened stations with
-  the same validator, and the example startups once with its interface reader. Repeat that when the format of `factory.yaml` or `startup-interface.yaml`
+  the same validator, and the example startups once with its interface reader. Repeat that when the format of `factory.yaml` or `factory-interface.yaml`
   or `frontend/src/factory/hall.mjs` changes.
 
 AI Factory · The desktop and mobile walkthroughs show shared brief refinement before approval (ai-factory.spec.ts).

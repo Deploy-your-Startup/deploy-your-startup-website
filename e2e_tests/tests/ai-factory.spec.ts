@@ -85,7 +85,7 @@ test("GIVEN the three parts of a factory WHEN choosing one THEN its section open
   const parts = page.getByRole("region", { name: "Three parts make a factory." });
   for (const [name, title] of [
     ["The line factory.yaml", "Change the file. The factory follows."],
-    ["The startup interface startup-interface.yaml", "One line. Any startup."],
+    ["The factory interface factory-interface.yaml", "One line. Any startup."],
     ["Observability every run", "Open any station. See what happened."],
   ]) {
     await parts.getByRole("link", { name }).focus();
@@ -126,7 +126,7 @@ for (const width of [1440, 375]) {
     await page.goto("/ai-factory");
     const section = page.getByRole("region", { name: "One line. Any startup." });
     const line = section.getByLabel("Stations in factory.yaml");
-    const startup = section.getByLabel("The startup’s startup-interface.yaml");
+    const startup = section.getByLabel("The startup’s factory-interface.yaml");
     const lineBefore = await line.innerText();
     await expect(section.getByRole("radio", { name: "checks.test mise run backend:test" })).toBeChecked();
     await section.getByText("Plant swap", { exact: true }).first().click();
@@ -187,7 +187,7 @@ test("GIVEN a keyboard visitor WHEN following another connection THEN its lines 
   await page.goto("/ai-factory");
   const section = page.getByRole("region", { name: "One line. Any startup." });
   const request = section.getByLabel("Stations in factory.yaml").getByText("skills: [threat-model]");
-  const answer = section.getByLabel("The startup’s startup-interface.yaml").getByText("path: docs/testing-policy.md").first();
+  const answer = section.getByLabel("The startup’s factory-interface.yaml").getByText("path: docs/testing-policy.md").first();
   await expect(request).toHaveCSS("box-shadow", "none");
   await section.getByRole("radio", { name: "checks.test" }).focus();
   await page.keyboard.press("ArrowDown");
@@ -283,7 +283,7 @@ test("GIVEN JavaScript is disabled WHEN opening the page THEN the story, the fil
   await page.getByText("proves scenarios").click();
   await expect(page.getByLabel("Example for checks.* + report")).toBeVisible();
   await page.getByText("Tiny invoices", { exact: true }).first().click();
-  await expect(page.getByLabel("The startup’s startup-interface.yaml").getByText("argv: [go, vet, ./...]")).toBeVisible();
+  await expect(page.getByLabel("The startup’s factory-interface.yaml").getByText("argv: [go, vet, ./...]")).toBeVisible();
   await page.getByText("to Checks, round 1").click();
   await expect(page.getByRole("article", { name: "Checks, round 1" }).getByLabel("Change to instructions")).toBeVisible();
   await page.getByText("Trial 4", { exact: true }).click();

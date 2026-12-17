@@ -7,7 +7,7 @@ const sheet = (x: number, y: number, z: number): string => shape("paper", [[x - 
 const parts = [
   { name: "The line", file: "factory.yaml", href: "#write", text: "What happens, in which order and with which settings.", next: "asks by name",
     art: box(-92, 92, -13, 13, -6, 0, "belt") + [-62, 0, 62].map(x => box(x - 19, x + 19, -19, 19, 0, 24)).join("") },
-  { name: "The startup interface", file: "startup-interface.yaml", href: "#interface", text: "What the line can call in this startup, and how.", next: "every run is recorded",
+  { name: "The factory interface", file: "factory-interface.yaml", href: "#interface", text: "What the line can call in this startup, and how.", next: "every run is recorded",
     art: box(-84, -44, -20, 20, 0, 30) + box(44, 84, -20, 20, 0, 18) + shape("roof side", [[40, -24, 18], [88, -24, 18], [88, 0, 36], [40, 0, 36]]) + shape("roof", [[40, 24, 18], [88, 24, 18], [88, 0, 36], [40, 0, 36]]) + shape("roof side", [[88, 24, 18], [88, 0, 36], [88, -24, 18]]) +
       '<path class="cable-shade" d="M-38 -32C-34 14 0 40 33 30"/><path class="cable-wire" d="M-38 -32C-34 14 0 40 33 30"/>' },
   { name: "Observability", file: "every run", href: "#inside", text: "What went in, what happened inside and what came out.", next: "turn one knob",
