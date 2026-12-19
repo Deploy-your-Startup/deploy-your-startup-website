@@ -60,7 +60,7 @@ name: Shared deployment version
         required: false
 jobs:
   runtime:
-    uses: Deploy-your-Startup/deploy/.github/workflows/project-pages.yml@c6e52754d89af64ff0e2eef4caf7e7bb7283145a # v2.3.0
+    uses: Deploy-your-Startup/deploy/.github/workflows/project-pages.yml@26003fa81bef7822efb98f0eae9f99557c2fad77 # v2.5.0
     with:
       project_name: ${{ inputs.project_name }}
       working_directory: ${{ inputs.working_directory }}
