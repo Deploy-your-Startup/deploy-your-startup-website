@@ -41,7 +41,7 @@ test("GIVEN the landing page WHEN Astro builds THEN visitors see the harness and
 
   // THEN the rendered section shows every app on the shared foundation with working destinations.
   assert.ok(section);
-  for (const text of ["Build your idea. Find out what works.", "features, real users and feedback", "About Phil", "Gaming Buch Club", "Kartenalbum", "Panda &amp; Puff", "Weekweaver", "Scheduling app", "Built and maintained by us", "We take care of the harness.", "Agent-ready projects", "Automated checks", "Deployment & operations", "community contribution", "Ballern", "Go all in. Build. Ship. Validate."]) {
+  for (const text of ["One foundation for every startup.", "features, real users and feedback", "About Phil", "Gaming Buch Club", "Kartenalbum", "Panda &amp; Puff", "Weekweaver", "Scheduling app", "Built and maintained by us", "We take care of the harness.", "Agent-ready projects", "Automated checks", "Deployment & operations", "community contribution", "Ballern", "Go all in. Build. Ship. Validate."]) {
     assert.ok(section.includes(text), `Missing visible content: ${text}`);
   }
   assert.match(section, /href="https:\/\/aboutphil\.de"/);
@@ -118,15 +118,15 @@ test("GIVEN the production site WHEN Astro builds THEN Pages receives its HTTPS 
   assert.match(headers, /Content-Security-Policy: .*frame-ancestors 'none'/);
 });
 
-test("GIVEN an unreleased Factory line WHEN the site builds THEN its page is announced as coming soon and draws the file it shows", () => {
+test("GIVEN a sample Factory line WHEN the site builds THEN its interactive preview draws the file it shows", () => {
   // GIVEN the real site, WHEN its production build renders the pages.
   execFileSync("npm", ["run", "build"], { cwd: new URL("../", import.meta.url), stdio: "pipe" });
   const page = readFileSync(new URL("../dist/ai-factory/index.html", import.meta.url), "utf8");
   const visible = page.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, "");
 
   // THEN nobody takes it for a released feature or the example for measurements.
-  assert.match(visible, /Coming soon/);
-  assert.match(visible, /We’re testing it before we open the doors/);
+  assert.match(visible, /Interactive preview/);
+  assert.match(visible, /Our vision is for the Factory to collect/);
   assert.match(visible, /Example with invented numbers/);
   assert.match(visible, /Example run, invented/);
   assert.doesNotMatch(visible, /planned next/);
@@ -172,4 +172,19 @@ test("GIVEN a shared homepage or AI factory link WHEN a crawler reads the built 
     assert.ok(statSync(new URL(url.pathname.slice(1), dist)).size > 0);
     assert.match(head, /<meta property="og:image:alt" content="[^"]+"/);
   }
+});
+
+test("GIVEN a visitor WHEN the site builds THEN real products and sample observations are distinguished", () => {
+  // GIVEN the real site, WHEN Astro renders it.
+  execFileSync("npm", ["run", "build"], { cwd: new URL("../", import.meta.url), stdio: "pipe" });
+  const page = path => readFileSync(new URL(`../dist/${path}index.html`, import.meta.url), "utf8");
+  // THEN visitors can find the story, demo and Hub setup.
+  assert.match(page(""), /Find out what works/);
+  assert.match(page(""), /href="\/showcase"/);
+  assert.match(page("showcase/"), /href="\/showcase\/kartenalbum"/);
+  assert.match(page("showcase/kartenalbum/"), /wishlist.webp/);
+  assert.match(page("showcase/search/"), /invented observations/);
+  assert.match(page("ai-factory/"), /sample orders/);
+  assert.match(page("get-started/"), /demos\/engine-search/);
+  assert.match(page("faq/"), /You collect the observations/);
 });

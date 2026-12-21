@@ -72,54 +72,54 @@ import BrandMark from "./BrandMark.astro";
 <style>
   .ownership { margin-top: 3.5rem; padding-top: 2.8rem; border-top: 1px solid #ffffff12; text-align: left; scroll-margin-top: 2rem; }
   .section-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; margin-bottom: 2rem; }
-  .eyebrow { font: .6rem "JetBrains Mono", monospace; letter-spacing: .13em; color: #a9c5df; margin-bottom: .85rem; }
+  .eyebrow { font: .6rem "JetBrains Mono", monospace; letter-spacing: .13em; color: #ffce74; margin-bottom: .85rem; }
   h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 600; letter-spacing: -.05em; line-height: 1.2; }
-  h2 span { color: #a9c5df; }
+  h2 span { color: #ffce74; }
   .section-intro { font-size: .75rem; line-height: 1.8; color: #aeb2b8; margin: 0; }
-  .deployment-map { padding: 1.4rem; border: 1px solid #34383f; border-radius: 12px; background: radial-gradient(ellipse at 50% 0, #a9c5df09, transparent 60%), #141517; }
+  .deployment-map { padding: 1.4rem; border: 1px solid #34383f; border-radius: 12px; background: radial-gradient(ellipse at 50% 0, #ffce7409, transparent 60%), #141517; }
   .template-source { display: flex; align-items: center; gap: .65rem; padding-bottom: 1.4rem; margin-bottom: 1.5rem; border-bottom: 1px dashed #34383f; }
-  .source-mark { width: 32px; color: #a9c5df; flex-shrink: 0; }
+  .source-mark { width: 32px; color: #ffce74; flex-shrink: 0; }
   .source-mark :global(svg) { width: 100%; display: block; }
   .template-source strong { font-weight: 400; font-size: .75rem; color: #e7e7e4; }
   .source-detail { display: block; margin-top: .3rem; font-size: .65rem; color: #aeb2b8; line-height: 1.6; }
   .source-route { margin-left: auto; color: #aeb2b8; font: .55rem "JetBrains Mono", monospace; }
-  .source-route > span { color: #a9c5df; margin-left: .6rem; font-size: 1rem; }
+  .source-route > span { color: #ffce74; margin-left: .6rem; font-size: 1rem; }
   .account-labels { display: grid; grid-template-columns: 1fr 2fr 1fr; color: #a9adb4; font: .5rem "JetBrains Mono", monospace; letter-spacing: .07em; gap: 1.8rem; margin-bottom: .85rem; }
   .account-labels span { border-top: 1px solid #3a414b; padding-top: .7rem; text-align: center; }
   .flow-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; gap: 1.6rem; }
   .flow-step { position: relative; min-width: 0; border: 1px solid #363a40; border-radius: 7px; padding: .9rem .8rem; background: #1b1d20; transition: transform .25s ease, border-color .25s ease, background .25s ease; }
-  .flow-step:hover { transform: translateY(-3px); border-color: #71899d; background: #20252a; }
+  .flow-step:hover { transform: translateY(-3px); border-color: #ac8b51; background: #20252a; }
   .step-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.15rem; }
   .step-index { font: .6rem "JetBrains Mono", monospace; color: #a5aab2; }
-  .step-top svg { width: 27px; height: 27px; stroke: #a9c5df; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .step-top svg { width: 27px; height: 27px; stroke: #ffce74; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
   h3 { font-size: .9rem; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
   .flow-step > p { margin-top: .5rem; color: #adb2ba; font-size: .75rem; line-height: 1.7; min-height: 2.6rem; }
-  .step-detail { display: flex; align-items: center; gap: .35rem; border-top: 1px solid #34383f; margin-top: .85rem; padding-top: .7rem; font-size: .7rem; line-height: 1.6; color: #b4c4d2; }
+  .step-detail { display: flex; align-items: center; gap: .35rem; border-top: 1px solid #34383f; margin-top: .85rem; padding-top: .7rem; font-size: .7rem; line-height: 1.6; color: #d2c7b4; }
   .step-detail svg { width: 12px; height: 14px; stroke: currentColor; stroke-width: 1.2; flex-shrink: 0; }
   .mini-prompt, .check { font: .8rem "JetBrains Mono", monospace; }
-  .live-dot { width: 5px; height: 5px; background: #a9c5df; border-radius: 50%; flex-shrink: 0; }
-  .connector { position: absolute; left: 100%; width: 1.6rem; top: 43%; height: 1px; background: #4c5b69; }
-  .connector::after { content: ''; position: absolute; width: 4px; height: 4px; right: 1px; top: -2px; border-top: 1px solid #91adc5; border-right: 1px solid #91adc5; transform: rotate(45deg); }
+  .live-dot { width: 5px; height: 5px; background: #ffce74; border-radius: 50%; flex-shrink: 0; }
+  .connector { position: absolute; left: 100%; width: 1.6rem; top: 43%; height: 1px; background: #695f4c; }
+  .connector::after { content: ''; position: absolute; width: 4px; height: 4px; right: 1px; top: -2px; border-top: 1px solid #c5b391; border-right: 1px solid #c5b391; transform: rotate(45deg); }
   .connector > span { position: absolute; top: -14px; width: 100%; text-align: center; color: #a9adb4; font: .45rem "JetBrains Mono", monospace; }
-  .connector i { position: absolute; top: -2px; width: 5px; height: 5px; background: #c9e2f8; border-radius: 50%; opacity: 0; box-shadow: 0 0 8px #a9c5df88; }
+  .connector i { position: absolute; top: -2px; width: 5px; height: 5px; background: #f8e7c9; border-radius: 50%; opacity: 0; box-shadow: 0 0 8px #ffce7488; }
   .is-arriving .connector i { animation: packet .65s ease-in-out both; }
   .is-arriving .flow-step { animation: step-arrival .8s ease both; }
   .is-arriving .flow-step:nth-child(2), .is-arriving .flow-step:nth-child(2) .connector i { animation-delay: .65s; }
   .is-arriving .flow-step:nth-child(3), .is-arriving .flow-step:nth-child(3) .connector i { animation-delay: 1.3s; }
   .is-arriving .flow-step:nth-child(4) { animation-delay: 1.95s; }
   .map-caption { display: flex; align-items: center; gap: .6rem; margin-top: 1.15rem; }
-  .caption-line { width: 18px; height: 1px; background: #71899d; flex-shrink: 0; }
+  .caption-line { width: 18px; height: 1px; background: #ac8b51; flex-shrink: 0; }
   .map-caption p { color: #a9adb4; font-size: .7rem; line-height: 1.8; }
-  .map-caption a { color: #c0cedb; text-decoration-color: #71899d77; }
+  .map-caption a { color: #ffdfaa; text-decoration-color: #ac8b5177; }
   .ownership-footer { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; margin-top: 1.15rem; }
   .ownership-footer p { display: flex; align-items: flex-start; gap: .6rem; max-width: 580px; color: #aeb2b8; font-size: .7rem; line-height: 1.8; }
-  .ownership-footer p svg { width: 20px; height: 20px; flex-shrink: 0; stroke: #a9c5df; stroke-width: 1.5; margin-top: 2px; }
+  .ownership-footer p svg { width: 20px; height: 20px; flex-shrink: 0; stroke: #ffce74; stroke-width: 1.5; margin-top: 2px; }
   .ownership-footer strong { color: #e7e7e4; font-weight: 400; }
-  .faq-link { flex-shrink: 0; font-size: .75rem; text-decoration: none; color: #a9c5df; padding-block: .65rem; }
+  .faq-link { flex-shrink: 0; font-size: .75rem; text-decoration: none; color: #ffce74; padding-block: .65rem; }
   .faq-link span { display: inline-block; margin-left: .4rem; transition: transform .2s ease; }
   .faq-link:hover span { transform: translate(2px, -2px); }
   @keyframes packet { 0% { left: 0; opacity: 0; } 20%, 80% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
-  @keyframes step-arrival { 0%, 100% { border-color: #363a40; } 45% { border-color: #a9c5df; box-shadow: 0 0 18px #a9c5df10; } }
+  @keyframes step-arrival { 0%, 100% { border-color: #363a40; } 45% { border-color: #ffce74; box-shadow: 0 0 18px #ffce7410; } }
   @media (max-width: 750px) {
     .section-heading { display: block; }
     .section-intro { margin-top: .9rem; }

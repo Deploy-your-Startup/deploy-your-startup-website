@@ -1,0 +1,26 @@
+---
+import Showcase from "../../components/Showcase.astro";
+const products = [
+  ["cards","Kartenalbum","A collector can rank booster packs and send friends a single wish list. The recipient can open it without an account.","https://kartenalbum.de"],
+  ["club","Gaming Buch Club","Browse the games the club has played, from the latest pick back through earlier rounds.","https://gamingbuchclub.de"],
+  ["week","WeekWeaver","Try grouping meetings into smaller windows and see how much uninterrupted time remains in a week.","https://weekweaver.app"],
+  ["phil","About Phil","One developer’s portfolio brings projects, tools and personal experiments together.","https://aboutphil.de"],
+  ["puff","Panda & Puff","A private shisha journal. The public page shows the sign-in experience.","https://shisha.justin-salzburg.de"]
+];
+---
+<Showcase title="Showcase" lead="Built in" accent="the Factory." description="Five live projects to explore. Start with a collector’s wish list or try a sample Factory run from the first check to the product decision.">
+  <a href="/showcase/search">Try the interactive search demo →</a>
+  {products.map(([id,name,story,url],index)=><article id={id}>
+    <a href={url}><img src={`/showcase/${id}.webp`} loading={index?"lazy":"eager"} alt={`${name} public homepage`} width="1440" height="900"/></a>
+    <div><small>0{index+1} / 05</small><h2>{name}</h2><p>{story}</p>
+    {id==="cards" && <a class="story" href="/showcase/kartenalbum">Read the feature story →</a>}
+    <a href={url}>Visit {name} ↗</a></div>
+  </article>)}
+</Showcase>
+<style>
+  article {display:grid;grid-template-columns:1.6fr 1fr;gap:5%;align-items:center;scroll-margin-top:1rem}
+  article:nth-of-type(even) {grid-template-columns:1fr 1.6fr}
+  article:nth-of-type(even) div {order:-1}
+  .story {display:block;margin-bottom:1rem}
+  @media(max-width:760px){article:nth-of-type(n){grid-template-columns:1fr;gap:1.5rem}article:nth-of-type(n) div{order:0}}
+</style>

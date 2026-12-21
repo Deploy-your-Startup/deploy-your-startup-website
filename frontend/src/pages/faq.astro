@@ -8,6 +8,7 @@ const groups = [
     questions: [
       { id: "ownership", title: "Where do my code and data live?", answer: "Your Factory workspace lives on your computer, with an optional private GitHub backup. New app repositories and the shared deployment repository are created in your GitHub account, private by default. In the standard full-stack setup, your application and database run on servers in your hosting account. Static landing pages use your Cloudflare Pages account.", detail: "The public templates are the starting point. Your Factory, portfolio and application repositories are separate from them." },
       { id: "cost", title: "What do I pay for?", answer: "There is no platform fee during early access. You pay your providers directly: hosting, domains, coding agents and any other services you choose. Their own pricing and usage limits apply.", detail: "Removing the CLI does not cancel cloud resources or stop their bills. You manage those in your provider accounts." },
+      { id: "experiments", title: "Does the Factory measure product usage for me?", answer: "In the self-hosted Hub, you choose a user action, time window, minimum number of trials and target. You collect the observations and enter the totals. The Hub evaluates them against your rule.", detail: "Automatic collection and recommendations are part of our vision. A passing software check alone cannot tell you whether people find a feature useful." },
       { id: "leaving", title: "Can I keep working without Deploy Your Startup?", answer: "Yes. Your repositories, application code and infrastructure stay in your accounts. You can edit the generated code and deployment configuration, use the underlying tools directly, or move to a different deployment setup.", detail: "You remain responsible for maintaining the application, dependencies, backups and hosting." },
     ],
   },
@@ -100,11 +101,11 @@ const groups = [
   .faq-hero { padding: 4.5rem 0 3.5rem; }
   .eyebrow { font: .6rem "JetBrains Mono", monospace; letter-spacing: .13em; color: var(--brand-mark); margin-bottom: 1.4rem; }
   .faq-hero .eyebrow { display: flex; align-items: center; gap: .6rem; }
-  .eyebrow > span { width: 5px; height: 5px; border-radius: 50%; background: var(--brand-mark); box-shadow: 0 0 0 4px #a9c5df0d; }
+  .eyebrow > span { width: 5px; height: 5px; border-radius: 50%; background: var(--brand-mark); box-shadow: 0 0 0 4px #ffce740d; }
   h1 { font-size: clamp(2.7rem, 6vw, 4.4rem); line-height: 1.08; letter-spacing: -.06em; font-weight: 600; background: none; -webkit-text-fill-color: currentColor; margin: 0; }
   h1 span { color: var(--brand-mark); }
   .intro { color: #aeb2b8; font-size: .9rem; line-height: 1.85; margin-top: 1.5rem; }
-  .flow-backlink { display: inline-flex; align-items: center; gap: .7rem; margin-top: 1.5rem; padding-block: .6rem; font-size: .7rem; color: #c1cbd5; text-decoration: none; }
+  .flow-backlink { display: inline-flex; align-items: center; gap: .7rem; margin-top: 1.5rem; padding-block: .6rem; font-size: .7rem; color: #d5cec1; text-decoration: none; }
   .flow-backlink svg { width: 38px; height: 16px; stroke: var(--brand-mark); stroke-width: 1; }
   .flow-backlink > span { transition: transform .2s; }
   .flow-backlink:hover > span { transform: translate(2px, -2px); }
@@ -113,7 +114,7 @@ const groups = [
   .topic-nav > p { color: #aeb2b8; font: .55rem "JetBrains Mono", monospace; letter-spacing: .12em; margin-bottom: 1.2rem; }
   .topic-nav a { display: flex; align-items: center; gap: .9rem; font-size: .75rem; text-decoration: none; color: #c3c5c9; padding: .8rem 0; transition: color .2s, transform .2s; }
   .topic-nav a:hover { color: var(--brand-mark); transform: translateX(3px); }
-  .topic-nav a span { color: #8f9ca9; font: .6rem "JetBrains Mono", monospace; }
+  .topic-nav a span { color: #a9a08f; font: .6rem "JetBrains Mono", monospace; }
   .source-note { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #343639; }
   .source-note > span { font: .8rem "JetBrains Mono", monospace; color: var(--brand-mark); }
   .source-note p { font-size: .75rem; line-height: 1.7; margin: .7rem 0 1rem; color: #aeb2b8; }
@@ -131,17 +132,17 @@ const groups = [
   .toggle { width: 20px; height: 20px; position: relative; flex-shrink: 0; border: 1px solid #414850; border-radius: 50%; transition: border-color .2s, transform .25s; }
   .toggle::before, .toggle::after { content: ''; width: 7px; height: 1px; position: absolute; left: 5.5px; top: 8.5px; background: currentColor; transition: transform .25s; }
   .toggle::after { transform: rotate(90deg); }
-  details[open] .toggle { border-color: #71899d; transform: rotate(180deg); }
+  details[open] .toggle { border-color: #ac8b51; transform: rotate(180deg); }
   details[open] .toggle::after { transform: rotate(0); }
   .answer { padding: 0 2rem 1.35rem 0; }
   details[open] .answer { animation: answer-in .25s ease-out; }
   .answer p { color: #bec1c7; font-size: .8rem; line-height: 1.9; }
-  .answer .answer-detail { margin-top: .9rem; padding-left: .85rem; border-left: 2px solid #a9c5df55; color: #aeb2b8; font-size: .75rem; }
+  .answer .answer-detail { margin-top: .9rem; padding-left: .85rem; border-left: 2px solid #ffce7455; color: #aeb2b8; font-size: .75rem; }
   .next-step { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 2rem 0; border-top: 1px solid #343639; }
   .next-step .eyebrow { font-size: .55rem; margin-bottom: .7rem; }
   .next-step h2 { font-size: 1.5rem; }
   .next-step > a { padding: .85rem 1.2rem; background: var(--brand-mark); border: 1px solid var(--brand-mark); border-radius: 6px; color: #18212a; text-decoration: none; font-size: .8rem; font-weight: 600; white-space: nowrap; transition: background .2s, transform .2s; }
-  .next-step > a:hover { background: #c6ddf1; transform: translateY(-2px); }
+  .next-step > a:hover { background: #f1e2c6; transform: translateY(-2px); }
   .next-step > a span { margin-left: .7rem; }
   footer { flex-direction: row; justify-content: space-between; gap: 1rem; margin: 0; padding: 1.5rem 0 2.5rem; border-top: 1px solid #343639; font-size: .6rem; letter-spacing: 0; line-height: 1.8; text-align: left; }
   footer a { text-decoration: none; }

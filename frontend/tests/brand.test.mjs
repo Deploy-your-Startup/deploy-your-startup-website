@@ -4,7 +4,8 @@ import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import palette from "../brand/palette.json" with { type: "json" };
 
-test("GIVEN either default WHEN exporting THEN explicit themes win and logos match", t => {
+test("GIVEN the gold identity WHEN exporting THEN the palette and logos match", t => {
+  assert.deepEqual(Object.keys(palette.themes), ["gold"]);
   const folder = mkdtempSync("brand-test-");
   t.after(() => rmSync(folder, { recursive: true, force: true }));
   cpSync("brand", folder + "/brand", { recursive: true });

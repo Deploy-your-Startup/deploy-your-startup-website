@@ -171,3 +171,11 @@ LinkedIn caching and rendering remain unverified until publication.
 The AI Factory walkthrough checks all four crew symbols on desktop and mobile. The one-round workbench scenario ends at Checks with a failed lamp and no launch.
 
 The site browser suite checks the gold and blue wordmark on all five pages.
+
+## Product discovery
+
+The rendered landing suite checks links, the feature story, sample disclosures and Hub setup.
+The site browser suite follows the showcase through a decision and reset, inspects package
+reports with reduced motion at desktop and mobile widths, and opens both alternative setup paths.
+These local examples have no authenticated actions or free-form input. They do not execute a
+Hub job or establish real product outcomes. External product destinations require separate checks.

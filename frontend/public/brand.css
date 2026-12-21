@@ -5,9 +5,3 @@
   --brand-accent: #ffce74;
   --brand-hover: #ffdfaa;
 }
-[data-brand="blue"] {
-  --brand-background: #18191b;
-  --brand-mark: #a9c5df;
-  --brand-accent: #9cbedc;
-  --brand-hover: #bdd6ed;
-}

@@ -28,17 +28,32 @@ import { onboardingCommand, installCommand, pitchCommand } from "../config";
       </header>
       <section aria-labelledby="start-title">
         <p class="eyebrow">GET STARTED</p>
-        <h1 id="start-title">Your terminal.<br /><span>We’ll take it from here.</span></h1>
+        <h1 id="start-title">Your first startup<br /><span>starts here.</span></h1>
+        <nav aria-label="Choose a starting point"><a href="#app">Build an app</a><a href="#pitch">Launch a landing page</a><a href="#hub">Explore the Hub</a></nav>
+        <h2 id="app">Build an app</h2>
         <p class="intro">Run this command. The CLI guides you through login,<br class="desktop-break" /> setup checks, your own Factory workspace and your first project.</p>
         <Command id="onboarding-code" command={onboardingCommand} label="Paste into your terminal" />
         <p class="requirements-note">Bring macOS, Chrome, GitHub, Hetzner Cloud and a domain, or register one during setup.<br />You pay your providers directly.</p>
-        <details class="pitch-option">
+        <details class="pitch-option" id="pitch">
           <summary>Only need a landing page first?</summary>
           <p>Start with a static page on Cloudflare Pages: no server, a free Cloudflare account and a domain. The CLI guides you through the Cloudflare token and DNS.</p>
           <Command id="pitch-code" command={pitchCommand} label="Landing page" />
         </details>
 
+        <details id="hub"><summary>Explore the Factory Hub</summary>
+          <p><a href="/showcase/search">Try the interactive example</a> in your browser. To run the sample factories locally, bring Docker Compose with !override support and Python 3. The demo uses local sample responses and needs disk space for the images.</p>
+          <a href="https://github.com/Deploy-your-Startup/startup-factory-hub/tree/main/demos/engine-search">Open the setup guide ↗</a>
+        </details>
       </section>
+      <script>
+        function revealPath(): void {
+          const target = document.getElementById(location.hash.slice(1));
+          if (target instanceof HTMLDetailsElement) target.open = true;
+        }
+        revealPath();
+        window.addEventListener("hashchange", revealPath);
+        document.querySelectorAll("nav a").forEach(link => link.addEventListener("click", () => requestAnimationFrame(revealPath)));
+      </script>
       <footer>
         <a href="/faq">Questions about ownership, access or deployment? Read the FAQ ↗</a>
         <a href="https://github.com/Deploy-your-Startup/cli/issues">Need a hand? Report an issue ↗</a>
@@ -83,4 +98,8 @@ import { onboardingCommand, installCommand, pitchCommand } from "../config";
     .availability { max-width: 100px; text-align: right; line-height: 1.6; }
     .desktop-break { display: none; }
   }
+  nav {display:flex;flex-wrap:wrap;gap:1rem;margin:2rem 0 3rem}
+  nav a {padding:.85rem 1rem;border:1px solid #ffce7455;border-radius:8px;text-decoration:none}
+  h2,section summary {color:#ffce74;font-size:1.25rem;font-weight:600;margin-bottom:1rem;cursor:pointer}
+  details {scroll-margin-top:2rem}
 </style>

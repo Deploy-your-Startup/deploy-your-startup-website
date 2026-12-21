@@ -4,7 +4,7 @@ for (const width of [1440, 390]) {
   test(`GIVEN a ${width}px visitor WHEN following one change down the line THEN the hall shows each step up to lift-off`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    await page.getByRole("link", { name: "Write your own AI factory" }).click();
+    await page.getByRole("link", { name: "Explore the Factory" }).click();
     await expect(page).toHaveTitle("AI factory | Deploy Your Startup");
     await expect(page.getByText(/Start with a rough idea/).first()).toBeVisible();
     await expect(page.getByText(/crew: pair/).first()).toBeVisible();

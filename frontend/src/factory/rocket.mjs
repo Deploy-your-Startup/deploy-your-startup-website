@@ -86,8 +86,8 @@ export const rocketStyle = `
 .pallet[data-staged='true'] { transition: none; }
 .pallet-svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .pallet .sled-t { fill: #a3aab3; } .pallet .sled-s { fill: #696f78; }
-.pallet .holo { fill: #7c98b955; stroke: #c0d7ef; stroke-width: 1.1; stroke-dasharray: 2.5 2; transition: opacity .4s; }
-.pallet .white { fill: #f5f0e9; } .pallet .red { fill: #d94843; } .pallet .darkp { fill: #2a2d31; } .pallet .glass { fill: #2a3c55; stroke: #9faab7; stroke-width: 1.4; }
+.pallet .holo { fill: #c4954955; stroke: #ffdfaa; stroke-width: 1.1; stroke-dasharray: 2.5 2; transition: opacity .4s; }
+.pallet .white { fill: #f5f0e9; } .pallet .red { fill: #d94843; } .pallet .darkp { fill: #2a2d31; } .pallet .glass { fill: #55462a; stroke: #b7af9f; stroke-width: 1.4; }
 .pallet .rocket { transition: transform 360ms ease, filter 240ms ease; }
 .pallet .part { transition: transform .5s cubic-bezier(.3,1.5,.5,1), opacity .25s; }
 .pallet .part-base { --from: translateY(10px); } .pallet .part-core { --from: translate(18px, -10px); } .pallet .part-top { --from: translate(-18px, -10px); }
@@ -95,7 +95,7 @@ export const rocketStyle = `
 ${rocketParts.map(part => `.pallet:not([data-parts~='${part}']) .part-${part}`).join(', ')} { opacity: 0; transform: var(--from); }
 ${rocketParts.map(part => `.pallet[data-working='true'][data-adds~='${part}'] .part-${part}`).join(', ')} { opacity: .45; transform: none; animation: part-fit 1s cubic-bezier(.3,1.2,.5,1) infinite alternate; }
 .pallet[data-parts~='base'] .holo { opacity: .5; } .pallet[data-parts~='nose'] .holo { opacity: 0; }
-.pallet[data-workpiece='concept'] :is(.white, .red) { fill: #9fbddb; } .pallet[data-workpiece='concept'] .shell { opacity: .8; }
+.pallet[data-workpiece='concept'] :is(.white, .red) { fill: #dbc69f; } .pallet[data-workpiece='concept'] .shell { opacity: .8; }
 .pallet[data-workpiece='halt'] .rocket { filter: grayscale(1) brightness(.7); transform: rotate(9deg); transform-box: fill-box; transform-origin: 50% 100%; }
 .pallet[data-jolt='true'] .shell { animation: rocket-jolt .5s ease-out; }
 .pallet .tool { display: none; }
@@ -116,7 +116,7 @@ ${Object.keys(tools).map(shows).join(', ')} { display: inline; }
 .pallet .clamp-left { animation: tool-clamp 1.1s ease-in-out infinite; } .pallet .clamp-right { --side: -1; animation: tool-clamp 1.1s ease-in-out infinite; }
 .pallet .probe { fill: #64dba0; animation: tool-probe 1.5s steps(1) calc(var(--i) * .3s) infinite backwards; }
 .pallet .lens { transform: translate(6px, -72px); animation: tool-lens 3.2s ease-in-out infinite; }
-.pallet .lens-glass { fill: #a9c5e83d; stroke: #d7c7aa; stroke-width: 4; } .pallet .glint { fill: none; stroke: #f5f7fa; stroke-width: 2; stroke-linecap: round; }
+.pallet .lens-glass { fill: #e8d2a93d; stroke: #d7c7aa; stroke-width: 4; } .pallet .glint { fill: none; stroke: #f5f7fa; stroke-width: 2; stroke-linecap: round; }
 .pallet .wrench { fill: #d7c7aa; stroke: #2a2d31; stroke-width: .6; }
 .pallet .tool-repair { transform-origin: -20px -22px; animation: tool-turn .8s ease-in-out infinite alternate; }
 .pallet .board { display: none; }

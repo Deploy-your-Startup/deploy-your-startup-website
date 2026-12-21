@@ -1,0 +1,44 @@
+---
+import Showcase from "../../components/Showcase.astro";
+const steps = [
+  ["Brief","A search returns no matches. Show a short hint so the visitor can try a broader term.","Approve brief"],
+  ["Check failed","The results page works, but the empty screen is blank. The check for a helpful hint failed.","Send back to build"],
+  ["Rework","The builder adds “Try fewer words” below the empty result and submits the change again.","Run checks again"],
+  ["Checks passed","The hint now appears. Does it help? Over one day, observe at least ten repeat searches after an empty result. Set a target of three opened matches.","Show first observation"],
+  ["Not enough data","Two repeat searches, zero opened matches. The minimum is ten searches. Keep observing.","Show updated totals"],
+  ["Goal reached","Three opened matches in ten repeat searches. The target was met. These counts alone cannot tell us whether the hint caused the change.","Choose the next step"]
+];
+---
+<Showcase title="Search experiment" lead="Zero matches." accent="What now?" description="Try a simulated Factory run with invented observations. In the Hub, you enter your own totals and decide what to do with the result.">
+  <article aria-live="polite">
+    <ol aria-label="Run progress">{steps.map(([title],i)=><li aria-current={i===0?"step":undefined}>{title}</li>)}</ol>
+    {steps.map(([title,copy,action],i)=><section hidden={i!==0}>
+      <small>0{i+1} / 06</small><h2>{title}</h2><p>{copy}</p>
+      {i<5 ? <button>{action}</button> : <div>{["Continue","Change the experiment","Stop"].map(choice=><button>{choice}</button>)}</div>}
+    </section>)}
+    <section hidden><h2></h2><p>Your decision ends this example. No data has been sent.</p><button>Start again</button></section>
+  </article>
+  <a href="https://github.com/Deploy-your-Startup/startup-factory-hub/tree/main/demos/engine-search">Run the full demo locally ↗</a>
+</Showcase>
+<script>
+  const panels = [...document.querySelectorAll("article section")];
+  const markers = document.querySelectorAll("article li");
+  panels.forEach((panel,index) => panel.querySelectorAll("button").forEach(button => {
+    button.addEventListener("click", () => {
+      const next = (index + 1) % panels.length;
+      const target = panels[next];
+      panel.hidden = true;
+      if (next === panels.length - 1) target.querySelector("h2")!.textContent = button.textContent;
+      target.hidden = false;
+      markers.forEach((marker,i) => marker.setAttribute("aria-current",i===next?"step":"false"));
+      target.querySelector("button")?.focus({ preventScroll:true });
+    });
+  }));
+</script>
+<style>
+  article {margin-bottom:3rem}
+  ol {display:flex;list-style:none;gap:6px;margin-bottom:2rem}
+  li {flex:1;height:4px;overflow:hidden;color:transparent;background:#454442}
+  li[aria-current=step],li:has(~ [aria-current=step]) {background:var(--brand-mark)}
+  button {background:var(--brand-mark);color:#18191b;border:0;border-radius:.5rem;padding:1rem 1.25rem;font:600 1rem system-ui;cursor:pointer;margin:.25rem .5rem .25rem 0}
+</style>
