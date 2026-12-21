@@ -45,7 +45,10 @@ const baseDomain = "deploy-your-startup.com";
         <p class="eyebrow">THE STARTUP FACTORY · EARLY ACCESS ON MACOS</p>
         <h1 id="hero-title"><span class="headline-lead">Build your idea.<span class="headline-rocket" aria-hidden="true"><Rocket /><i class="rocket-trail"></i></span></span><br /><span>Find out what works.</span></h1>
         <p class="pitch">Build with AI, ship in your own accounts and learn from real users.<br />You decide what to build next.</p>
-        <div class="buttons"><a class="start" href="/get-started">Start building ↗</a><a href="/ai-factory">Explore the Factory →</a></div>
+        <div class="onboarding-command">
+          <Command id="onboarding-code" command={onboardingCommand} label="Start in your terminal" compact />
+        </div>
+        <div class="buttons"><a href="/get-started">What you need ↗</a><a href="/ai-factory">Explore the Factory →</a></div>
         <div class="hero-hall"><FactoryHall id="home-hall" name="factory.yaml" /></div>
       </section>
       <p class="onboarding-note">Ideas in. Startups out. <a class="teaser-link" href="/videos/startup-factory-teaser.mp4" data-teaser-open><span aria-hidden="true">▶ </span>Watch the 30-second teaser</a></p>
@@ -244,9 +247,6 @@ const baseDomain = "deploy-your-startup.com";
       <section class="chapter">
         <h2><span class="headline-lead">What will you build?<span class="headline-rocket" aria-hidden="true"><Rocket /><i class="rocket-trail"></i></span></span></h2>
         <a class="start" href="/get-started">Start your Factory →</a>
-      <div class="onboarding-command">
-        <Command id="onboarding-code" command={onboardingCommand} label="Start in your terminal" compact />
-      </div>
       </section>
       </div>
     </main>
@@ -276,8 +276,8 @@ const baseDomain = "deploy-your-startup.com";
       teaserDialog?.addEventListener('click', event => { if (event.target === teaserDialog) teaserDialog.close(); });
       teaserDialog?.addEventListener('close', () => teaserVideo?.pause());
 
-      // Copying the command launches the rocket next to it.
-      const headlineRocket = document.querySelector<HTMLElement>('.chapter .headline-rocket');
+      // Copying the command launches the rocket in the headline above it.
+      const headlineRocket = document.querySelector<HTMLElement>('h1 .headline-rocket');
       document.addEventListener('command-copied', event => {
         const { id } = (event as CustomEvent<{ id: string }>).detail;
         if (id !== 'onboarding-code' || !headlineRocket || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -412,7 +412,7 @@ const baseDomain = "deploy-your-startup.com";
   @keyframes exhaust { 0%, 72%, 86%, 100% { opacity: 0; } 77%, 81% { opacity: 0.7; } }
   @media (prefers-reduced-motion: reduce) { .rocket-trail { display: none; } }
 
-  .onboarding-command { max-width: 780px; margin: 2rem auto 0; }
+  .onboarding-command { max-width: 780px; margin: 1.6rem auto 1.1rem; }
   .onboarding-command :global(.compact-command) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; background: #111214; border: 1px solid #34373c; border-radius: 7px; padding: 0.35rem; transition: border-color 0.2s; }
   .onboarding-command :global(.compact-command:focus-within), .onboarding-command :global(.compact-command:hover) { border-color: #ac8b51; }
   .onboarding-command :global(.shell-heading) { display: contents; }
@@ -601,7 +601,7 @@ const baseDomain = "deploy-your-startup.com";
   .pitch,.chapter p {color:#c1beb8;line-height:1.65;font-size:clamp(.96rem,1.7vw,1.14rem);margin:1.5rem auto;max-width:38rem}
   .buttons {margin-bottom:1.2rem}
   /* The hall fills the rest of the first screen, so the run is in view. It is wider than the text. */
-  .hero-hall { --hall-height: clamp(21rem, 100svh - 29rem, 40rem); position: relative; width: min(100vw, 1400px); left: 50%; transform: translateX(-50%); }
+  .hero-hall { --hall-height: clamp(21rem, 100svh - 31rem, 40rem); position: relative; width: min(100vw, 1400px); left: 50%; transform: translateX(-50%); }
   .hero-hall :global(.sign) { display: none; }
   .hero-hall :global(.hall-station) { animation: rise .8s cubic-bezier(.2,.9,.25,1.15) both; animation-delay: calc(.3s + var(--n) * .2s); }
   @keyframes rise { from { opacity: 0; transform: translateY(46px); } }

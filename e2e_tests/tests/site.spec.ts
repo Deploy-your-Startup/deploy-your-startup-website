@@ -195,3 +195,17 @@ test("GIVEN a desktop visitor WHEN a showcase page opens THEN its introduction s
   await page.goto("/showcase/");
   await expect(page.locator(".product-run .bar").first()).toHaveCSS("font-size","10.88px");
 });
+
+for (const width of [1440,390]) {
+  test(`GIVEN a ${width}px visitor WHEN the homepage opens THEN the start command is in view and copying it launches the rocket`, async ({page,context}) => {
+    await context.grantPermissions(["clipboard-read","clipboard-write"]);
+    await page.setViewportSize({width,height:844});
+    await page.goto("/");
+    // GIVEN the first screen, THEN the whole command is visible without scrolling.
+    await expect(page.locator(".hero #onboarding-code")).toBeInViewport({ratio:1});
+    // WHEN the visitor copies it, THEN the clipboard has the command and the headline rocket lifts off.
+    await page.getByRole("button",{name:"Copy start in your terminal command"}).click();
+    await expect(page.locator("h1 .headline-rocket")).toHaveClass(/launch-on-copy/);
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("curl -fsSL https://deploy-your-startup.com/install.sh | bash -s -- --onboard");
+  });
+}
