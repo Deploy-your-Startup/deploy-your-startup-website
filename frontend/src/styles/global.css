@@ -1,12 +1,12 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bg-0: #0a0a14;
-  --bg-1: #11112a;
-  --accent: #7c5cff;
-  --accent-2: #00e0ff;
+  --bg-0: #18191b;
+  --bg-1: #232220;
+  --accent: #ffce74;
+  --accent-2: #ffce74;
   --text: #e8eaf6;
-  --muted: #8a8fb3;
+  --muted: #b3a58a;
 }
 
 html, body {
@@ -25,8 +25,8 @@ body {
   justify-content: flex-start;
   padding: 2rem;
   background:
-    radial-gradient(ellipse at 20% 10%, rgba(124, 92, 255, 0.35), transparent 50%),
-    radial-gradient(ellipse at 80% 90%, rgba(0, 224, 255, 0.25), transparent 50%),
+    radial-gradient(ellipse at 20% 10%, rgba(255, 206, 116, 0.35), transparent 50%),
+    radial-gradient(ellipse at 80% 90%, rgba(255, 206, 116, 0.25), transparent 50%),
     linear-gradient(135deg, var(--bg-0), var(--bg-1));
   position: relative;
 }
@@ -35,8 +35,8 @@ body {
   position: fixed;
   inset: 0;
   background-image:
-    linear-gradient(rgba(124, 92, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(124, 92, 255, 0.06) 1px, transparent 1px);
+    linear-gradient(rgba(255, 206, 116, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 206, 116, 0.06) 1px, transparent 1px);
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
   -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
@@ -53,11 +53,11 @@ body {
 
 a { color: var(--accent-2); text-underline-offset: 4px; }
 a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 5px; }
-.install-shell, .command-block { min-width: 0; text-align: left; background: rgba(10, 10, 20, 0.72); border: 1px solid rgba(124, 92, 255, 0.35); border-radius: 14px; overflow: hidden; }
+.install-shell, .command-block { min-width: 0; text-align: left; background: rgba(10, 10, 20, 0.72); border: 1px solid rgba(255, 206, 116, 0.35); border-radius: 14px; overflow: hidden; }
 .shell-heading { display: flex; align-items: center; justify-content: space-between; padding: 0.8rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); color: var(--muted); font-size: 0.8rem; }
 pre { max-width: 100%; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem; text-align: left; line-height: 1.7; font-size: 0.78rem; }
 code { font-family: "JetBrains Mono", monospace; }
-button[data-copy] { flex-shrink: 0; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(124, 92, 255, 0.16); color: var(--text); border-radius: 6px; padding: 0.45rem 0.7rem; font: inherit; font-size: 0.75rem; }
+button[data-copy] { flex-shrink: 0; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 206, 116, 0.16); color: var(--text); border-radius: 6px; padding: 0.45rem 0.7rem; font: inherit; font-size: 0.75rem; }
 button[data-copy]:hover { border-color: var(--accent-2); }
 .install-note { font-size: 0.78rem; color: var(--muted); margin-top: 0.8rem; line-height: 1.6; }
 .start-links { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.6rem; font-size: 0.85rem; }
@@ -67,7 +67,7 @@ button[data-copy]:hover { border-color: var(--accent-2); }
 .quickstart h3 { font-size: 1.05rem; font-weight: 600; }
 .quickstart p { color: var(--muted); font-size: 0.9rem; line-height: 1.75; margin-top: 0.8rem; }
 .section-intro { max-width: 650px; }
-.requirements { margin-top: 1.8rem; padding: 1.3rem; background: rgba(0, 224, 255, 0.04); border: 1px solid rgba(0, 224, 255, 0.18); border-radius: 12px; }
+.requirements { margin-top: 1.8rem; padding: 1.3rem; background: rgba(255, 206, 116, 0.04); border: 1px solid rgba(255, 206, 116, 0.18); border-radius: 12px; }
 .requirements strong { color: var(--text); font-weight: 600; }
 .setup-step { margin-top: 1.2rem; padding: 1.4rem; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px; background: rgba(255, 255, 255, 0.025); }
 .step-title { display: flex; align-items: center; gap: 0.8rem; }
@@ -102,14 +102,14 @@ details pre { padding-left: 0; }
   align-items: center;
   gap: 0.5rem;
   padding: 0.4rem 0.9rem;
-  border: 1px solid rgba(124, 92, 255, 0.4);
+  border: 1px solid rgba(255, 206, 116, 0.4);
   border-radius: 999px;
   font-family: "JetBrains Mono", monospace;
   font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent-2);
-  background: rgba(124, 92, 255, 0.08);
+  background: rgba(255, 206, 116, 0.08);
   margin-bottom: 2rem;
 }
 
@@ -118,7 +118,7 @@ details pre { padding-left: 0; }
   height: 8px;
   border-radius: 50%;
   background: var(--accent-2);
-  box-shadow: 0 0 0 0 rgba(0, 224, 255, 0.7);
+  box-shadow: 0 0 0 0 rgba(255, 206, 116, 0.7);
   animation: pulse 2s infinite;
 }
 
@@ -232,7 +232,7 @@ h1 {
 
 .pill:hover {
   border-color: var(--accent);
-  background: rgba(124, 92, 255, 0.1);
+  background: rgba(255, 206, 116, 0.1);
 }
 
 .pill .dot {
@@ -316,10 +316,10 @@ h1 {
   border-radius: 2px;
   background: linear-gradient(
     90deg,
-    rgba(124, 92, 255, 0.15),
-    rgba(124, 92, 255, 0.45),
-    rgba(0, 224, 255, 0.45),
-    rgba(0, 224, 255, 0.15)
+    rgba(255, 206, 116, 0.15),
+    rgba(255, 206, 116, 0.45),
+    rgba(255, 206, 116, 0.45),
+    rgba(255, 206, 116, 0.15)
   );
   overflow: visible;
 }
@@ -333,7 +333,7 @@ h1 {
   margin-top: -5px;
   border-radius: 50%;
   background: var(--accent-2);
-  box-shadow: 0 0 12px 3px rgba(0, 224, 255, 0.8);
+  box-shadow: 0 0 12px 3px rgba(255, 206, 116, 0.8);
   animation: travel 4s linear infinite;
 }
 
@@ -372,7 +372,7 @@ h1 {
 .station:hover .node {
   transform: translateY(-4px);
   border-color: var(--accent);
-  background: rgba(124, 92, 255, 0.14);
+  background: rgba(255, 206, 116, 0.14);
 }
 
 .node .glyph {
@@ -383,8 +383,8 @@ h1 {
 }
 
 .node-agent {
-  border-color: rgba(124, 92, 255, 0.5);
-  background: rgba(124, 92, 255, 0.14);
+  border-color: rgba(255, 206, 116, 0.5);
+  background: rgba(255, 206, 116, 0.14);
 }
 
 .node-agent .glyph {
@@ -399,7 +399,7 @@ h1 {
 .node-stack {
   position: relative;
   overflow: hidden;
-  border-color: rgba(0, 224, 255, 0.3);
+  border-color: rgba(255, 206, 116, 0.3);
 }
 
 /* Slot-machine reel: framework logos tick through the box like a Mario block */
@@ -420,8 +420,8 @@ h1 {
 }
 
 .node-live {
-  border-color: rgba(124, 92, 255, 0.45);
-  background: rgba(124, 92, 255, 0.12);
+  border-color: rgba(255, 206, 116, 0.45);
+  background: rgba(255, 206, 116, 0.12);
 }
 
 .node-live .glyph {
@@ -524,9 +524,9 @@ footer {
 }
 
 @keyframes pulse {
-  0%   { box-shadow: 0 0 0 0 rgba(0, 224, 255, 0.7); }
-  70%  { box-shadow: 0 0 0 10px rgba(0, 224, 255, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(0, 224, 255, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(255, 206, 116, 0.7); }
+  70%  { box-shadow: 0 0 0 10px rgba(255, 206, 116, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 206, 116, 0); }
 }
 
 @keyframes blink {
@@ -558,15 +558,15 @@ footer {
    never overrides the custom borders on .node-cmd / .node-live */
 @keyframes nodeGlow {
   0%, 42% {
-    box-shadow: 0 0 0 0 rgba(0, 224, 255, 0);
+    box-shadow: 0 0 0 0 rgba(255, 206, 116, 0);
     filter: brightness(1);
   }
   50% {
-    box-shadow: 0 0 18px 3px rgba(0, 224, 255, 0.6);
+    box-shadow: 0 0 18px 3px rgba(255, 206, 116, 0.6);
     filter: brightness(1.7);
   }
   58%, 100% {
-    box-shadow: 0 0 0 0 rgba(0, 224, 255, 0);
+    box-shadow: 0 0 0 0 rgba(255, 206, 116, 0);
     filter: brightness(1);
   }
 }
@@ -607,10 +607,10 @@ footer {
     height: auto;
     background: linear-gradient(
       180deg,
-      rgba(124, 92, 255, 0.15),
-      rgba(124, 92, 255, 0.45),
-      rgba(0, 224, 255, 0.45),
-      rgba(0, 224, 255, 0.15)
+      rgba(255, 206, 116, 0.15),
+      rgba(255, 206, 116, 0.45),
+      rgba(255, 206, 116, 0.45),
+      rgba(255, 206, 116, 0.15)
     );
   }
 

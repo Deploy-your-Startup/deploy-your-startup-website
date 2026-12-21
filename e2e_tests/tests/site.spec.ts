@@ -82,13 +82,44 @@ for (const width of [1440, 390]) {
   });
 }
 
-test("GIVEN the site palette WHEN switching themes THEN the wordmark follows it", async ({ page }) => {
-  for (const path of ["/", "/factory/", "/ai-factory/", "/faq/", "/get-started/"]) {
+test("GIVEN the gold identity WHEN visiting the site THEN the mark stays gold", async ({ page }) => {
+  for (const path of ["/", "/factory/", "/ai-factory/", "/faq/", "/get-started/", "/showcase/"]) {
     await page.goto(path);
-    const mark = page.locator(".brand-symbol").first();
-    for (const [theme, color] of [["gold", "rgb(255, 206, 116)"], ["blue", "rgb(169, 197, 223)"]]) {
-      await page.evaluate(value => { document.documentElement.dataset.brand = value; }, theme);
-      await expect(mark).toHaveCSS("color", color);
-    }
+    await expect(page.locator(".brand-symbol").first()).toHaveCSS("color", "rgb(255, 206, 116)");
   }
+});
+
+for (const width of [1440,390]) {
+  test(`GIVEN a ${width}px visitor WHEN inspecting sample packages THEN the handoff and approval are distinct`, async ({page}) => {
+    await page.setViewportSize({width,height:900});
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.goto("/ai-factory/#packages");
+    await expect(page.getByText("Back to build")).toBeVisible();
+    await page.getByRole("button",{name:"Inspect Booking form"}).click();
+    await expect(page.getByText("Awaiting approval",{exact:true})).toBeVisible();
+    await page.getByRole("button",{name:/03 · Shared list/}).click();
+    await expect(page.getByText("Ready for handoff",{exact:true})).toBeVisible();
+    await expect(page.getByRole("button",{name:"Pause motion"})).toBeHidden();
+  });
+  test(`GIVEN a ${width}px visitor WHEN exploring the showcase THEN they can make and reset an experiment decision`, async ({page}) => {
+    await page.setViewportSize({width,height:900});
+    await page.goto("/");
+    await page.getByRole("link",{name:"Showcase",exact:true}).click();
+    await page.getByText("Read the feature story",{exact:false}).click();
+    await page.getByText("Try a sample experiment",{exact:false}).click();
+    for (const name of ["Approve brief","Send back to build","Run checks again","Show first observation","Show updated totals","Change the experiment"]) {
+      await page.getByRole("button",{name,exact:true}).click();
+    }
+    await expect(page.getByRole("heading",{name:"Change the experiment"})).toBeVisible();
+    await page.getByRole("button",{name:"Start again"}).click();
+    await expect(page.getByRole("button",{name:"Approve brief"})).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
+test("GIVEN onboarding WHEN choosing alternative routes THEN their instructions open", async ({page}) => {
+  await page.goto("/get-started");
+  await page.getByRole("link",{name:"Launch a landing page"}).click();
+  await expect(page.locator("#pitch-code")).toBeVisible();
+  await page.getByRole("link",{name:"Explore the Hub"}).click();
+  await expect(page.getByRole("link",{name:/Open the setup guide/})).toBeVisible();
 });

@@ -2,7 +2,6 @@
   "default": "gold",
   "background": "#18191b",
   "themes": {
-    "gold": { "mark": "#ffce74", "accent": "#ffce74", "hover": "#ffdfaa" },
-    "blue": { "mark": "#a9c5df", "accent": "#9cbedc", "hover": "#bdd6ed" }
+    "gold": { "mark": "#ffce74", "accent": "#ffce74", "hover": "#ffdfaa" }
   }
 }

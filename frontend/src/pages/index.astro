@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import Transit from "../components/Transit.astro";
 import Command from "../components/Command.astro";
 import Rocket from "../components/Rocket.astro";
 import LinkPreview from "../components/LinkPreview.astro";
@@ -7,7 +8,7 @@ import BrandMark from "../components/BrandMark.astro";
 import DeploymentFlow from "../components/DeploymentFlow.astro";
 import { onboardingCommand } from "../config";
 
-const description = "Harness engineering for startups. AI-native projects with reusable agent instructions, tools and checks. Start in your terminal and deploy in your own accounts.";
+const description = "Build your idea with AI, ship in your own accounts and find out what works with real users. Explore the Factory and see five live products.";
 const baseDomain = "deploy-your-startup.com";
 ---
 
@@ -35,23 +36,16 @@ const baseDomain = "deploy-your-startup.com";
           <span class="brand-symbol"><BrandMark /></span>
           <span class="brand-name">deploy your<strong>startup</strong></span>
         </a>
-        <span class="edition">THE STARTUP FACTORY</span>
-      <span class="availability"><span class="status-dot" aria-hidden="true"></span>Early access · macOS</span>
+        <nav aria-label="Main navigation"><a href="/ai-factory">Factory</a><a href="/showcase">Showcase</a><a href="/get-started">Get started ↗</a></nav>
       </header>
       <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <a class="coming-soon" href="/ai-factory"><span>Coming soon</span> Write your own AI factory <b aria-hidden="true">→</b></a>
-          <p class="eyebrow">AI-NATIVE STARTUP PRODUCTION</p>
-          <h1 id="hero-title"><span class="headline-lead">Ideas in.<span class="headline-rocket" aria-hidden="true"><Rocket /><i class="rocket-trail"></i></span></span><br /><span>Startups out.</span></h1>
-        </div>
+        <p class="eyebrow">THE STARTUP FACTORY · EARLY ACCESS ON MACOS</p>
+        <h1 id="hero-title">Build your idea.<br /><span>Find out what works.</span></h1>
+        <p class="pitch">Build with AI, ship in your own accounts and learn from real users.<br />You decide what to build next.</p>
+        <div class="buttons"><a class="start" href="/get-started">Start building ↗</a><a href="/ai-factory">Explore the Factory →</a></div>
+        <Transit mode="hero" />
       </section>
-      <div class="launch-heading">
-        <p class="landing-description">A CLI for agent-ready apps and automated deployments.<br /><strong>Your code. Your infrastructure. Ready for the next idea.</strong></p>
-      </div>
-      <div class="onboarding-command">
-        <Command id="onboarding-code" command={onboardingCommand} label="Start in your terminal" compact />
-      </div>
-      <p class="onboarding-note">Paste. Run. We’ll guide you. <a href="/get-started">Need help?</a><a class="teaser-link" href="/videos/startup-factory-teaser.mp4" data-teaser-open><span aria-hidden="true">▶ </span>Watch the 30-second teaser</a></p>
+      <p class="onboarding-note">Ideas in. Startups out. <a class="teaser-link" href="/videos/startup-factory-teaser.mp4" data-teaser-open><span aria-hidden="true">▶ </span>Watch the 30-second teaser</a></p>
       <dialog class="teaser-dialog" aria-label="Deploy Your Startup teaser">
         <form class="teaser-bar" method="dialog"><span>The startup factory · 30 s teaser</span><button class="teaser-close" aria-label="Close teaser">×</button></form>
         <video controls preload="none" playsinline width="1920" height="1080" poster="/videos/startup-factory-teaser-poster.jpg">
@@ -60,11 +54,21 @@ const baseDomain = "deploy-your-startup.com";
       </dialog>
       <div class="landing-details">
       <section class="harness-intro" aria-labelledby="harness-title">
-        <h2 id="harness-title">Harness engineering for startups.</h2>
-        <p>Your agent builds the app. We improve the harness: <br class="desktop-break" />
-          the instructions, tools and checks it works with.</p>
-        <p>A reusable foundation for this startup. And the next.<br /><strong>A harness, not a cage.</strong></p>
-        <a class="factory-tour-link" href="/factory">Take a look inside the Factory <span aria-hidden="true">↗</span></a>
+        <h2 id="harness-title">Your idea is just the beginning.</h2>
+        <p>Someone searches your app and finds nothing. Would a hint help them try again? Pick an action to count, agree on a target and ship the smallest change that could help.</p>
+        <ol class="cycle">{["Idea", "Plan", "Build", "Verify", "Ship", "Learn", "Decide"].map(label=><li>{label}</li>)}</ol>
+        <p>Enter your observations in the Hub. See whether you have enough evidence to continue, change the experiment or stop.</p>
+        <a class="factory-tour-link" href="/showcase/search">Try the search experiment →</a>
+      </section>
+      <section class="chapter">
+        <h2>Built in the Factory.</h2>
+        <div class="screens">{[["cards","Kartenalbum"],["club","Gaming Buch Club"],["week","WeekWeaver"]].map(([id,name])=><a href={id==="cards"?"/showcase/kartenalbum":"/showcase#"+id}><img loading="lazy" src={`/showcase/${id}.webp`} width="1440" height="900" alt={name}/></a>)}</div>
+        <a href="/showcase">Explore all five products →</a>
+      </section>
+      <section class="chapter">
+        <h2>Meet your AI Factory.</h2>
+        <p>Choose who plans, what gets checked and where the line waits for you.</p>
+        <a href="/ai-factory#write">Change the line and launch a rocket →</a>
       </section>
       <div class="factory">
         <span class="stack-label">The startup factory</span>
@@ -152,12 +156,12 @@ const baseDomain = "deploy-your-startup.com";
           </div>
         </div>
         <p class="factory-note">
-          Your stack. Your repo. <strong>Ready to grow.</strong>
+          <a href="/factory">Take a look inside the Factory ↗</a>
         </p>
       </div>
       <section class="how-it-works" aria-labelledby="how-title">
         <div class="how-heading">
-          <h2 id="how-title">Build your idea. Find out what works.</h2>
+          <h2 id="how-title">One foundation for every startup.</h2>
           <p>A working app from the start. Your focus: features, real users and feedback.</p>
         </div>
         <div class="harness-graphic">
@@ -215,22 +219,12 @@ const baseDomain = "deploy-your-startup.com";
           <p class="ballern-meaning">* Go all in. Build. Ship. Validate.</p>
         </div>
       </section>
-      <section class="product-principles" aria-label="Speed, control and scalability">
-        <article>
-          <span class="principle-label">Speed</span>
-          <h3>AI-ready from the first commit.</h3>
-          <p>Agent instructions, service commands and automated checks come with your project. Start building on a working foundation.</p>
-        </article>
-        <article>
-          <span class="principle-label">Control</span>
-          <h3>Your startup. Your keys.</h3>
-          <p>Code, repositories, servers and deployments stay in your accounts. Drop down to Ansible and kubectl anytime. Take the wheel.</p>
-        </article>
-        <article>
-          <span class="principle-label">Scalability</span>
-          <h3>Build one. Then the next.</h3>
-          <p>Reuse the harness across startups. Improve the shared foundation while keeping each app’s customizations.</p>
-        </article>
+      <section class="chapter">
+        <h2>Built once. Better for everyone.</h2>
+        <p>You catch a bug in a deployment check. Share the fix in a pull request. Other owners can review the template update and apply it to their own projects.</p>
+        <Transit mode="community" />
+        <p>Share what you learn. Keep what you build.</p>
+        <a href="https://github.com/Deploy-your-Startup/startup-factory-template">Contribute on GitHub ↗</a>
       </section>
       <DeploymentFlow />
       <section class="pricing">
@@ -243,6 +237,13 @@ const baseDomain = "deploy-your-startup.com";
         <p class="pricing-note">
           <strong>No platform fee during early access.</strong> Pay your providers directly, no markup.
         </p>
+      </section>
+      <section class="chapter">
+        <h2><span class="headline-lead">What will you build?<span class="headline-rocket" aria-hidden="true"><Rocket /><i class="rocket-trail"></i></span></span></h2>
+        <a class="start" href="/get-started">Start your Factory →</a>
+      <div class="onboarding-command">
+        <Command id="onboarding-code" command={onboardingCommand} label="Start in your terminal" compact />
+      </div>
       </section>
       </div>
     </main>
@@ -374,19 +375,15 @@ const baseDomain = "deploy-your-startup.com";
   .brand-symbol { display: block; width: 45px; color: var(--brand-mark); transition: transform 0.35s ease; }
   .brand-symbol :global(svg) { display: block; width: 100%; }
   .wordmark:hover .brand-symbol { transform: translate(1px, -2px); }
-  .edition { font: 0.65rem "JetBrains Mono", monospace; color: var(--muted); letter-spacing: 0.1em; }
-  .availability { color: var(--muted); font: 0.65rem "JetBrains Mono", monospace; }
   .status-dot { display: inline-block; width: 5px; height: 5px; margin: 0 0.45rem 0.1rem 0; border-radius: 50%; background: var(--accent); }
   .hero { padding: 2.4rem 0 1.75rem; }
-  .coming-soon { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0 0.7rem; margin-bottom: 2rem; padding: 0.6rem 1.1rem; border: 1px solid #f4c57244; border-radius: 99px; color: #e7e7e4; font-size: 0.82rem; line-height: 1.5; text-decoration: none; transition: border-color 0.2s; }
-  .coming-soon:hover { border-color: #f4c572; } .coming-soon span { color: #f4c572; } .coming-soon b { font-weight: 400; }
   .eyebrow { color: var(--muted); font: 0.65rem "JetBrains Mono", monospace; letter-spacing: 0.13em; margin-bottom: 1.5rem; }
   h1 { font-family: "Inter", sans-serif; font-size: clamp(3rem, 8vw, 5.7rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.065em; background: none; -webkit-text-fill-color: currentColor; color: #e7e7e4; margin: 0; }
   h1 span { color: var(--accent); }
-  h1 .headline-lead { display: inline-block; position: relative; color: #e7e7e4; }
+  .headline-lead { display: inline-block; position: relative; color: #e7e7e4; }
   .headline-rocket { position: absolute; width: 0.4em; height: 0.5em; right: -0.62em; top: 0.05em; color: var(--brand-mark); pointer-events: none; animation: launch 16s -10s infinite cubic-bezier(.4,0,.2,1); }
   .headline-rocket :global(svg) { display: block; width: 100%; height: 100%; transform: rotate(35deg); }
-  .rocket-trail { position: absolute; width: 1px; height: 0.65em; background: linear-gradient(#a9c5df66, transparent); top: 83%; left: 14%; transform: rotate(35deg); transform-origin: top; opacity: 0; animation: exhaust 16s -10s infinite ease; }
+  .rocket-trail { position: absolute; width: 1px; height: 0.65em; background: linear-gradient(#ffce7466, transparent); top: 83%; left: 14%; transform: rotate(35deg); transform-origin: top; opacity: 0; animation: exhaust 16s -10s infinite ease; }
   .headline-rocket.launch-on-copy { animation: copy-launch 3s cubic-bezier(.4,0,.2,1) both; }
   .headline-rocket.launch-on-copy .rocket-trail { animation: copy-exhaust 3s ease both; }
   @keyframes copy-launch {
@@ -407,11 +404,9 @@ const baseDomain = "deploy-your-startup.com";
   @keyframes exhaust { 0%, 72%, 86%, 100% { opacity: 0; } 77%, 81% { opacity: 0.7; } }
   @media (prefers-reduced-motion: reduce) { .rocket-trail { display: none; } }
 
-  .landing-description { font-size: 0.95rem; line-height: 1.8; color: var(--muted); }
-  .landing-description strong { font-weight: 400; color: #c7c9cc; }
   .onboarding-command { max-width: 780px; margin: 2rem auto 0; }
   .onboarding-command :global(.compact-command) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; background: #111214; border: 1px solid #34373c; border-radius: 7px; padding: 0.35rem; transition: border-color 0.2s; }
-  .onboarding-command :global(.compact-command:focus-within), .onboarding-command :global(.compact-command:hover) { border-color: #71899d; }
+  .onboarding-command :global(.compact-command:focus-within), .onboarding-command :global(.compact-command:hover) { border-color: #ac8b51; }
   .onboarding-command :global(.shell-heading) { display: contents; }
   .onboarding-command :global(.shell-heading > span) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .onboarding-command :global(pre) { grid-row: 1; grid-column: 1; color: #d7dbe0; padding: 1rem 0.8rem; font-size: 0.75rem; }
@@ -436,16 +431,16 @@ const baseDomain = "deploy-your-startup.com";
   .line { justify-content: space-between; gap: 0.5rem; max-width: 720px; }
   .factory .node { position: relative; border-radius: 14px; background: #111214; border: 1px solid #373e47; animation: factory-bounce 8s linear infinite; transform-origin: center; }
   .factory .line > .station .node { animation-delay: var(--arrival, 0s); }
-  .node-agent, .node-live { background: #202c37; border-color: #6a879f; }
-  .node .glyph { color: #b5cfe5; }
-  .factory .node-live .ring { display: block; pointer-events: none; border: 1px solid #b5dbfa; border-radius: inherit; animation: arrival-ring 8s linear infinite; animation-delay: var(--arrival, 0s); }
+  .node-agent, .node-live { background: #372f20; border-color: #9f8c6a; }
+  .node .glyph { color: #e5d4b5; }
+  .factory .node-live .ring { display: block; pointer-events: none; border: 1px solid #fae2b5; border-radius: inherit; animation: arrival-ring 8s linear infinite; animation-delay: var(--arrival, 0s); }
   .node-stack .reel { animation-duration: 24s; animation-timing-function: ease-in-out; }
-  .icon { background-color: #b5bdc9; }
+  .icon { background-color: #c9c2b5; }
   .station:hover .icon { background-color: #e7eff7; }
-  .station:hover .node { background: #263442; }
+  .station:hover .node { background: #423826; }
   .step, .step-live { color: #9a9b9e; font-size: 0.6rem; letter-spacing: 0.04em; }
   .rail { background: #39424b; }
-  .factory .rail .spark { z-index: 2; width: 24px; height: 30px; top: 50%; margin-top: -15px; margin-left: -12px; color: #b5dbfa; background: none; box-shadow: none; border-radius: 0; filter: drop-shadow(0 0 5px #a1cefa55); animation: factory-travel 8s linear infinite; }
+  .factory .rail .spark { z-index: 2; width: 24px; height: 30px; top: 50%; margin-top: -15px; margin-left: -12px; color: #fae2b5; background: none; box-shadow: none; border-radius: 0; filter: drop-shadow(0 0 5px #fadba155); animation: factory-travel 8s linear infinite; }
   .factory .spark :global(svg) { display: block; width: 100%; height: 100%; transform: rotate(90deg); }
   .factory .rail { z-index: 0; }
   .factory .station { z-index: 1; }
@@ -455,7 +450,7 @@ const baseDomain = "deploy-your-startup.com";
     64% { opacity: 0; transform: scale(1.55); }
   }
   .factory-note { color: var(--muted); }
-  .factory-note strong, .control strong, .pricing-note strong, .harness-intro strong { color: #bdcddd; background: none; -webkit-text-fill-color: currentColor; }
+  .factory-note strong, .control strong, .pricing-note strong, .harness-intro strong { color: #ffdfa1; background: none; -webkit-text-fill-color: currentColor; }
   .how-it-works { margin-top: 3rem; padding-top: 2.5rem; border-top: 1px solid #ffffff12; text-align: left; }
   .how-heading { text-align: center; }
   .how-heading h2 { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 600; letter-spacing: -0.04em; }
@@ -464,30 +459,30 @@ const baseDomain = "deploy-your-startup.com";
   .example-apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
   .example-app { display: block; color: var(--text); text-decoration: none; border: 1px solid #373e47; border-radius: 9px; overflow: hidden; background: #1c1e21; transition: border-color 0.2s, transform 0.2s; }
   .example-app:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc((100% - 2rem) / 2); justify-self: center; }
-  .example-app:hover { border-color: #71899d; transform: translateY(-3px); }
+  .example-app:hover { border-color: #ac8b51; transform: translateY(-3px); }
   .example-app:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   .app-preview { height: 145px; padding: 0 1rem; background: #111214; }
   .preview-toolbar { display: flex; align-items: center; gap: 4px; height: 30px; border-bottom: 1px solid #ffffff0a; }
   .preview-toolbar i { width: 4px; height: 4px; border-radius: 50%; background: #42474e; }
-  .preview-toolbar > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: auto; color: #828b96; font: 0.5rem "JetBrains Mono", monospace; }
+  .preview-toolbar > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: auto; color: #968f82; font: 0.5rem "JetBrains Mono", monospace; }
   .preview-profile { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
-  .profile-avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #9cbedc1a; color: var(--accent); font-size: 0.9rem; }
+  .profile-avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #ffce741a; color: var(--accent); font-size: 0.9rem; }
   .preview-profile > div { flex: 1; }
-  .preview-stroke { display: block; height: 5px; border-radius: 3px; background: #9cbedc38; }
+  .preview-stroke { display: block; height: 5px; border-radius: 3px; background: #ffce7438; }
   .preview-stroke.long { width: 65%; }
   .preview-stroke.short { width: 40%; margin-top: 8px; background: #ffffff12; }
   .preview-tiles { display: flex; gap: 8px; margin-top: 16px; }
-  .preview-tiles span { flex: 1; height: 25px; border: 1px solid #9cbedc20; border-radius: 4px; background: #9cbedc07; }
+  .preview-tiles span { flex: 1; height: 25px; border: 1px solid #ffce7420; border-radius: 4px; background: #ffce7407; }
   .preview-games { display: flex; gap: 8px; margin-top: 15px; }
   .preview-games > span { display: grid; place-items: center; flex: 1; height: 53px; border: 1px solid #a3b9a326; border-radius: 4px; background: #a3b9a30c; }
   .preview-games > span:nth-child(2) { background: linear-gradient(145deg, #a3b9a31a, #a3b9a304); }
-  .preview-games > span:nth-child(3) { background: linear-gradient(35deg, #9cbedc19, #9cbedc04); }
+  .preview-games > span:nth-child(3) { background: linear-gradient(35deg, #ffce7419, #ffce7404); }
   .preview-games svg { width: 32px; height: 32px; color: #a3b9a3; }
   .preview-votes { display: flex; align-items: center; gap: 5px; margin-top: 15px; }
   .preview-votes .preview-stroke { margin-right: auto; width: 45%; background: #a3b9a330; }
   .preview-votes i { height: 6px; width: 6px; border-radius: 50%; background: #a3b9a345; }
   .preview-deck { display: flex; justify-content: center; align-items: center; gap: 10px; height: 100px; }
-  .preview-deck span { display: grid; place-items: center; width: 40px; height: 56px; border: 1px solid #b5a6d640; border-radius: 4px; background: linear-gradient(160deg, #b5a6d61f, #b5a6d606); color: #b5a6d6; font-size: 0.9rem; }
+  .preview-deck span { display: grid; place-items: center; width: 40px; height: 56px; border: 1px solid #d6cab540; border-radius: 4px; background: linear-gradient(160deg, #d6cab51f, #d6cab506); color: #d6cab5; font-size: 0.9rem; }
   .preview-deck span:first-child { transform: rotate(-8deg) translateY(4px); }
   .preview-deck span:last-child { transform: rotate(8deg) translateY(4px); }
   .preview-deck span:nth-child(2) { width: 46px; height: 64px; border-color: #d6b46a66; background: linear-gradient(160deg, #d6b46a30, #d6b46a0a); color: #d6b46a; }
@@ -495,34 +490,34 @@ const baseDomain = "deploy-your-startup.com";
   .preview-entry > div { flex: 1; }
   .preview-entry .preview-stroke.long { background: #b5c99a38; }
   .journal-panda { flex: none; width: 24px; height: 24px; color: #b5c99a; }
-  .preview-schedule { display: flex; align-items: center; gap: 18px; margin-top: 22px; color: #c4b5e3; }
+  .preview-schedule { display: flex; align-items: center; gap: 18px; margin-top: 22px; color: #e3d8c4; }
   .preview-schedule svg { flex: none; width: 40px; height: 32px; }
   .preview-schedule > div { flex: 1; }
-  .preview-schedule .preview-stroke.long { margin-top: 10px; background: #c4b5e338; }
+  .preview-schedule .preview-stroke.long { margin-top: 10px; background: #e3d8c438; }
   .example-caption { padding: 0.9rem 1rem; }
   .example-caption h3 { font-size: 0.85rem; font-weight: 600; letter-spacing: -0.025em; }
   .example-caption > span { display: flex; justify-content: space-between; margin-top: 0.35rem; color: var(--muted); font-size: 0.7rem; }
   .example-caption b { color: var(--accent); font-weight: 400; }
   .harness-graphic { position: relative; }
-  .harness-rocket { position: absolute; top: 0; left: 0; z-index: 2; width: 20px; height: 25px; margin: -12px 0 0 -10px; color: var(--brand-mark); opacity: 0; pointer-events: none; filter: drop-shadow(0 0 6px #9cbedc66); }
+  .harness-rocket { position: absolute; top: 0; left: 0; z-index: 2; width: 20px; height: 25px; margin: -12px 0 0 -10px; color: var(--brand-mark); opacity: 0; pointer-events: none; filter: drop-shadow(0 0 6px #ffce7466); }
   .harness-rocket :global(svg) { display: block; width: 100%; height: 100%; }
-  .harness-rocket i { position: absolute; top: 88%; left: 50%; width: 2px; height: 26px; margin-left: -1px; border-radius: 1px; background: linear-gradient(#cfe3f5, #9cbedc55 40%, transparent); }
+  .harness-rocket i { position: absolute; top: 88%; left: 50%; width: 2px; height: 26px; margin-left: -1px; border-radius: 1px; background: linear-gradient(#f5e8cf, #ffce7455 40%, transparent); }
   .app-preview { position: relative; }
-  .deploy-status { position: absolute; right: 0.6rem; bottom: 0.55rem; z-index: 1; padding: 0.2rem 0.45rem; border: 1px solid #9cbedc40; border-radius: 4px; background: #111214e6; color: #cfe3f5; font: 600 0.5rem "JetBrains Mono", monospace; letter-spacing: 0.06em; opacity: 0; transform: translateY(4px); transition: opacity 0.3s, transform 0.3s; }
-  .example-app.is-shipped { border-color: var(--brand-accent); box-shadow: 0 0 0 1px #9cbedc30, 0 0 28px #9cbedc1f; }
+  .deploy-status { position: absolute; right: 0.6rem; bottom: 0.55rem; z-index: 1; padding: 0.2rem 0.45rem; border: 1px solid #ffce7440; border-radius: 4px; background: #111214e6; color: #f5e8cf; font: 600 0.5rem "JetBrains Mono", monospace; letter-spacing: 0.06em; opacity: 0; transform: translateY(4px); transition: opacity 0.3s, transform 0.3s; }
+  .example-app.is-shipped { border-color: var(--brand-accent); box-shadow: 0 0 0 1px #ffce7430, 0 0 28px #ffce741f; }
   .example-app.is-shipped .deploy-status { opacity: 1; transform: none; }
   .foundation-heading :global(svg) { transition: transform 0.25s; }
   .harness-foundation.is-launching .foundation-heading :global(svg) { transform: translate(1px, -3px); }
   .harness-connectors { display: grid; grid-template-columns: 1fr; gap: 2rem; height: 28px; }
-  .harness-connectors span { position: relative; width: 1px; height: 100%; margin-inline: auto; background: #71899d70; overflow: hidden; }
-  .harness-connectors span::after { content: ""; position: absolute; left: 0; bottom: -14px; width: 1px; height: 14px; background: linear-gradient(to top, transparent, #cfe3f5); box-shadow: 0 0 6px var(--brand-accent); animation: harness-feed 3.2s ease-in infinite; }
-  .harness-foundation { position: relative; padding: 1.2rem; border: 1px solid #71899d70; border-radius: 8px; background: #9cbedc08; text-align: center; overflow: hidden; }
+  .harness-connectors span { position: relative; width: 1px; height: 100%; margin-inline: auto; background: #ac8b5170; overflow: hidden; }
+  .harness-connectors span::after { content: ""; position: absolute; left: 0; bottom: -14px; width: 1px; height: 14px; background: linear-gradient(to top, transparent, #f5e8cf); box-shadow: 0 0 6px var(--brand-accent); animation: harness-feed 3.2s ease-in infinite; }
+  .harness-foundation { position: relative; padding: 1.2rem; border: 1px solid #ac8b5170; border-radius: 8px; background: #ffce7408; text-align: center; overflow: hidden; }
   .foundation-scan { position: absolute; top: -1px; left: 0; width: 30%; height: 1px; background: linear-gradient(90deg, transparent, var(--brand-accent), transparent); animation: harness-scan 6s ease-in-out infinite; }
-  .foundation-status { display: inline-flex; align-items: center; gap: 0.45rem; margin-bottom: 0.7rem; color: #828b96; font: 0.55rem "JetBrains Mono", monospace; letter-spacing: 0.12em; text-transform: uppercase; }
+  .foundation-status { display: inline-flex; align-items: center; gap: 0.45rem; margin-bottom: 0.7rem; color: #968f82; font: 0.55rem "JetBrains Mono", monospace; letter-spacing: 0.12em; text-transform: uppercase; }
   .foundation-status .status-dot { margin: 0; }
-  .foundation-layers span { display: block; height: 1px; margin-inline: auto; background: #71899d80; }
+  .foundation-layers span { display: block; height: 1px; margin-inline: auto; background: #ac8b5180; }
   .foundation-layers span:first-child { width: calc(100% - 16px); margin-top: 5px; }
-  .foundation-layers span:last-child { width: calc(100% - 40px); margin-top: 5px; background: #71899d45; }
+  .foundation-layers span:last-child { width: calc(100% - 40px); margin-top: 5px; background: #ac8b5145; }
   .community-loop > span { display: inline-block; animation: harness-loop 8s linear infinite; }
   @keyframes harness-feed { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 70%, 100% { transform: translateY(-40px); opacity: 0; } }
   @keyframes harness-scan { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(340%); } }
@@ -555,15 +550,11 @@ const baseDomain = "deploy-your-startup.com";
     .harness-foundation ul { gap: 0.65rem 1rem; font-size: 0.65rem; }
     .community-loop { text-align: center; }
   }
-  .product-principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin-top: 3rem; padding-top: 2.5rem; border-top: 1px solid #ffffff12; text-align: left; }
-  .principle-label { color: var(--brand-accent); font: 0.6rem "JetBrains Mono", monospace; letter-spacing: 0.12em; text-transform: uppercase; }
-  .product-principles h3 { margin: 0.75rem 0; font-size: 1rem; font-weight: 600; line-height: 1.45; letter-spacing: -0.025em; }
-  .product-principles p { color: var(--muted); font-size: 0.85rem; line-height: 1.8; text-wrap: pretty; }
   .pricing { margin-top: 2.5rem; padding-top: 2.5rem; border-top: 1px solid #ffffff12; gap: 1rem; }
   .pills { margin-top: 0; }
   .pill { border: 0; background: none; padding: 0; color: var(--muted); font-size: 0.7rem; }
   .pill:hover { background: none; }
-  .pill .dot { background: #71899d; width: 4px; height: 4px; }
+  .pill .dot { background: #ac8b51; width: 4px; height: 4px; }
   .pricing-note { color: var(--muted); font-size: 0.9rem; }
   .landing-footer { width: 100%; max-width: 920px; margin-top: 3rem; padding: 1.5rem 0; border-top: 1px solid #ffffff12; color: var(--muted); font-size: 0.65rem; }
   .footer-links { width: 100%; display: flex; gap: 1.2rem; align-items: center; }
@@ -572,19 +563,16 @@ const baseDomain = "deploy-your-startup.com";
   @keyframes factory-bounce {
     0%, 40%, 60%, 100% { transform: scale(1); box-shadow: 0 0 0 transparent; filter: brightness(1); }
     46% { transform: scale(1.04); }
-    50% { transform: scale(1.14); box-shadow: 0 0 18px #9cbedc44; filter: brightness(1.25); }
+    50% { transform: scale(1.14); box-shadow: 0 0 18px #ffce7444; filter: brightness(1.25); }
     54% { transform: scale(1.04); }
   }
   @keyframes factory-travel { from { left: 0; } to { left: 100%; } }
   @keyframes factory-travel-vertical { from { top: 0; } to { top: 100%; } }
   @media (max-width: 600px) {
     :global(body.landing) { padding: 0 1.1rem; }
-    .edition { display: none; }
-    .product-principles { grid-template-columns: 1fr; gap: 1.75rem; }
     .hero { padding-top: 3rem; }
     h1 { font-size: clamp(2.7rem, 12vw, 4.5rem); }
     .eyebrow { font-size: 0.55rem; }
-    .landing-description { font-size: 0.85rem; }
     .desktop-break { display: none; }
     .onboarding-command :global(pre) { font-size: 0.68rem; padding: 0.7rem 0.5rem; }
     .onboarding-command :global(button[data-copy]) { padding: 0.6rem; }
@@ -594,4 +582,35 @@ const baseDomain = "deploy-your-startup.com";
     .footer-links { flex-wrap: wrap; justify-content: center; }
     .footer-links span { flex-basis: 100%; margin: 0; }
   }
+
+  nav,.buttons,.cycle,.screens { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:1.6rem; }
+  nav a,.buttons a,.chapter a { text-decoration:none; font-size:.9rem; font-weight:600 }
+  nav a:not(:last-child) {color:#eeeae2}
+  nav a:hover,.buttons a:hover,.chapter a:hover {text-decoration:underline}
+  .hero {padding:clamp(2rem,6vh,5rem) 0 0}
+  .hero h1 {font-size:clamp(1.7rem,9vw,5.75rem);letter-spacing:-.07em;line-height:1.01}
+  .hero .eyebrow {color:var(--accent); margin:0 0 1.4rem; font: .68rem/1.6 monospace;letter-spacing:.13em}
+  .pitch,.chapter p {color:#c1beb8;line-height:1.65;font-size:clamp(.96rem,1.7vw,1.14rem);margin:1.5rem auto;max-width:38rem}
+  .buttons {margin-bottom:1.2rem}
+  .start {display:inline-block;background:var(--accent);color:#18191b;border-radius:.5rem;padding:1rem 1.4rem}
+  .chapter { margin:clamp(5rem,10vw,9rem) auto 2rem }
+  .chapter h2,.harness-intro h2 { font-size:clamp(2rem,5vw,3.8rem);letter-spacing:-.065em;line-height:1.06;margin-bottom:1.8rem }
+  .cycle {gap:.6rem;list-style:none;color:var(--accent);margin:2rem auto;font:.95rem monospace}
+  .cycle li:not(:last-child)::after {content:" →";color:#918979}
+  .screens {flex-wrap:nowrap;gap:0; margin:3rem auto}
+  .screens a {width:35%;transform:rotate(-5deg);transition:transform .35s}
+  .screens a:nth-child(2) {transform:translateY(-5%);z-index:1;margin:0 -3%}
+  .screens a:last-child {transform:rotate(5deg)}
+  .screens img {width:100%;height:auto;border-radius:8px;box-shadow:0 10px 32px #0007}
+  .screens a:is(:hover,:focus-visible) {transform:translateY(-10%) scale(1.1);z-index:2}
+  @media(max-width:600px){
+    nav,.buttons {gap:.8rem} nav a {font-size:.77rem}
+    .masthead {flex-direction:column}
+    .hero h1 {font-size:9.15vw}
+    .headline-lead {max-width:85%}
+    .hero .eyebrow {font-size:.58rem}
+    .screens {flex-direction:column;gap:1.2rem}
+    .screens a {width:84%}
+  }
+  @media(prefers-reduced-motion:reduce){.screens a {transition:none}}
 </style>
