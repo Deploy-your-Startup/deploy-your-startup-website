@@ -182,3 +182,14 @@ test("GIVEN the search experiment WHEN the visitor runs the line THEN the app ge
   await expect(page.locator("#lab")).toHaveAttribute("data-app","live",{timeout:20_000});
   await expect(page.locator("#search-hall [data-pallet]")).toHaveAttribute("data-flight","true");
 });
+
+test("GIVEN a desktop visitor WHEN a showcase page opens THEN its introduction stays beside the drawing", async ({page}) => {
+  await page.setViewportSize({width:1211,height:908});
+  // THEN the page's own narrow column wins over the shared default in the bundled build.
+  for (const [path,width] of [["/showcase/","352px"],["/showcase/search/","384px"]]) {
+    await page.goto(path);
+    await expect(page.locator(".intro")).toHaveCSS("max-width",width);
+  }
+  await page.goto("/showcase/");
+  await expect(page.locator(".product-run .bar").first()).toHaveCSS("font-size","10.88px");
+});
