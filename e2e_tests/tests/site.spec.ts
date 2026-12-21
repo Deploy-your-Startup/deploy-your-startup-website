@@ -123,3 +123,19 @@ test("GIVEN onboarding WHEN choosing alternative routes THEN their instructions 
   await page.getByRole("link",{name:"Explore the Hub"}).click();
   await expect(page.getByRole("link",{name:/Open the setup guide/})).toBeVisible();
 });
+
+test("GIVEN a paused mobile line WHEN a package reaches the rocket THEN it still accepts a tap", async ({page}) => {
+  await page.setViewportSize({width:390,height:900});
+  await page.goto("/ai-factory/#packages");
+  await page.getByRole("button",{name:"Pause motion"}).click();
+  const parcel = page.getByRole("button",{name:"Inspect Shared list"});
+  // Freeze the handoff at the launch pad, independent of browser timing.
+  await parcel.evaluate(element => {
+    const animation = element.getAnimations()[0];
+    animation.currentTime = 2000;
+  });
+  await parcel.click({timeout:4000});
+  await expect(page.getByText("Ready for handoff",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Resume motion"}).click();
+  await expect(page.getByRole("button",{name:"Pause motion"})).toBeVisible();
+});

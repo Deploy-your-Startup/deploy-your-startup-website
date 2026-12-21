@@ -93,7 +93,7 @@ const parcels = [
   .hub .cargo[aria-pressed=true] { filter:drop-shadow(0 0 10px #ffce7499); }
   .hub { margin-top:1.75rem }
   .hub .cargo:hover,.cargo:focus-visible { animation-play-state:paused; }
-  .launch { left:94%; top:49%; animation:lift 4s infinite ease-in; }
+  .launch { pointer-events:none; left:94%; top:49%; animation:lift 4s infinite ease-in; }
   .return { animation:signal 2s linear infinite; }
   .smoke { animation:puff 3s infinite; opacity:0; }
   @keyframes puff { to { transform:translate(20px,-34px); opacity:0 } 35% {opacity:.33} }
