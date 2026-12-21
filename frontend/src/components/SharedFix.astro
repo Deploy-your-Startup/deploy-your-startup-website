@@ -1,0 +1,50 @@
+---
+// One fix on its way through the shared template to other owners' projects.
+import { drawFloor } from "../factory/floor";
+const floor = drawFloor([
+  { label: "Studio", status: "passed", statusLabel: "Shared a fix", stations: "ppppppp" },
+  { label: "Shared template", status: "passed", statusLabel: "Fix released", stations: "ppppppp" },
+  { label: "Book club", status: "waiting", statusLabel: "Update to review", stations: "ppwoooo" },
+  { label: "Corner café", status: "passed", statusLabel: "Update applied", stations: "ppppppp" },
+  { label: "Plant swap", status: "waiting", statusLabel: "Update to review", stations: "ppwoooo" },
+  { label: "Your startup", status: "waiting", statusLabel: "Update to review", stations: "ppwoooo" },
+], "Built once, better for everyone");
+---
+<div class="shared-fix" aria-hidden="true" set:html={floor} />
+<script>
+  import { isCalm, pause } from "../factory/player";
+  type Step = [works: number, state: string, label: string];
+  const start: Step[] = [0, 1, 2, 3, 4, 5].map(works => [works, "passed", "Running fine"]);
+  const story: Step[][] = [
+    start,
+    [[0, "failed", "Found a bug"]],
+    [[0, "running", "Fixing it"]],
+    [[0, "passed", "Shared the fix"], [1, "running", "Checking the fix"]],
+    [[1, "passed", "Fix released"], [2, "waiting", "Update to review"], [3, "waiting", "Update to review"], [4, "waiting", "Update to review"], [5, "waiting", "Update to review"]],
+    [[3, "running", "Applying"]],
+    [[3, "passed", "Update applied"], [2, "running", "Applying"]],
+    [[2, "passed", "Update applied"], [4, "running", "Applying"], [5, "running", "Applying"]],
+    [[4, "passed", "Update applied"], [5, "passed", "Update applied"]],
+  ];
+  const floor = document.querySelector<HTMLElement>(".shared-fix");
+  if (floor && !isCalm) {
+    const plots = [...floor.querySelectorAll<SVGElement>(".campus-plot")];
+    let playing = 0;
+    async function play(): Promise<void> {
+      playing += 1;
+      const turn = playing;
+      for (let index = 0; ; index = (index + 1) % story.length) {
+        for (const [works, state, label] of story[index]) {
+          plots[works].dataset.state = state;
+          plots[works].querySelector(".floor-sub")!.textContent = label.toUpperCase();
+        }
+        await pause(index === story.length - 1 ? 4500 : 2000);
+        if (turn !== playing) return;
+      }
+    }
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) void play();
+      else playing += 1;
+    }, { threshold: 0.3 }).observe(floor);
+  }
+</script>

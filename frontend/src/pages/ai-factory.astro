@@ -1,16 +1,16 @@
 ---
 import "../styles/global.css";
-import "../factory/hall.css";
 import LinkPreview from "../components/LinkPreview.astro";
 import BrandMark from "../components/BrandMark.astro";
-import Transit from "../components/Transit.astro";
+import FactoryStyles from "../components/FactoryStyles.astro";
+import OrdersHall from "../components/OrdersHall.astro";
 import CoreParts from "../components/CoreParts.astro";
 import InsideStation from "../components/InsideStation.astro";
 import StartupInterface from "../components/StartupInterface.astro";
 import TrialRuns from "../components/TrialRuns.astro";
 import { drawHall, highlight, html, models, standardLine, toFrames, toYaml } from "../factory/line";
-import { crewIcon, renderFactoryFloor } from "../factory/hall.mjs";
-import { rocketStyle } from "../factory/rocket.mjs";
+import { crewIcon } from "../factory/hall.mjs";
+import { drawFloor } from "../factory/floor";
 
 const crew = { human: "Human", ai: "AI", pair: "Human + AI", machine: "Machine" };
 const yaml = toYaml(standardLine);
@@ -34,17 +34,14 @@ const steps = [
   { id: "handoff", frame: 9, title: "Now it flies.", text: "You get a verified patch with its proof attached. You open the pull request. You merge.", code: snippet("handoff", /uses|label/) },
 ];
 
-const lit = (states: string): string[] => [...states].map(state => ({ p: "passed", r: "running", w: "waiting" })[state] ?? "pending");
-const skyline = renderFactoryFloor([
-  { label: "Discovery", status: "passed", statusLabel: "3 new ideas", stations: lit("pppp") },
-  { label: "Corner café", status: "running", statusLabel: "Building", stations: lit("ppprooo") },
-  { label: "Plant swap", status: "waiting", statusLabel: "Waits for you", stations: lit("ppwoooo") },
-  { label: "Quiz night", status: "running", statusLabel: "Round 2", stations: lit("pppproo") },
-  { label: "Tiny invoices", status: "passed", statusLabel: "Patch ready", stations: lit("ppppppp") },
-  { label: "Your next idea", status: "setup", statusLabel: "Plot reserved", stations: lit("ooooooo") },
-].map(workshop => ({ ...workshop, href: "#" })), { html, title: "One hall each" })
-  // The drawing links to run reports in the Factory. Here it is a picture.
-  .replaceAll("<a ", "<g ").replaceAll("</a>", "</g>").replaceAll(' href="#"', "").replace(/ role="group" aria-label="[^"]*"/, "");
+const skyline = drawFloor([
+  { label: "Discovery", status: "passed", statusLabel: "3 new ideas", stations: "pppp" },
+  { label: "Corner café", status: "running", statusLabel: "Building", stations: "ppprooo" },
+  { label: "Plant swap", status: "waiting", statusLabel: "Waits for you", stations: "ppwoooo" },
+  { label: "Quiz night", status: "running", statusLabel: "Round 2", stations: "pppproo" },
+  { label: "Tiny invoices", status: "passed", statusLabel: "Patch ready", stations: "ppppppp" },
+  { label: "Your next idea", status: "setup", statusLabel: "Plot reserved", stations: "ooooooo" },
+], "One hall each");
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -56,7 +53,7 @@ const skyline = renderFactoryFloor([
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
-    <style is:inline set:html={rocketStyle}></style>
+    <FactoryStyles />
     <title>AI factory | Deploy Your Startup</title>
     <meta name="description" content="Describe your AI factory in one factory.yaml. Who plans, who builds, what counts as proof and where you decide. The Factory runs the file and draws it." />
     <LinkPreview
@@ -155,9 +152,9 @@ const skyline = renderFactoryFloor([
       <section class="vision" id="packages">
         <div class="section-head">
           <h2>Watch the work happen.</h2>
-          <p>Pick a package to inspect its journey. This animation uses sample orders and simplified routes.</p>
+          <p>Three sample orders share this hall. Pick one and send it down the line. One waits for you, one goes back with a failed check, one is ready to fly.</p>
         </div>
-        <Transit mode="hub" />
+        <OrdersHall />
       </section>
       <section class="vision" aria-labelledby="vision-title">
         <div class="section-head">
@@ -179,7 +176,7 @@ const skyline = renderFactoryFloor([
 </html>
 
 <style is:global>
-  body.ai-factory { --accent: var(--brand-mark); --accent-2: var(--brand-mark); --text: #eceef0; --muted: #a4a9b0; --green: #64dba0; --yellow: #f4c572; --red: #f18683; --line: #2c2f34; --gutter: clamp(1.25rem, 4vw, 4rem); display: block; padding: 0; background: #131416; color: var(--text); }
+  body.ai-factory { --accent: var(--brand-mark); --accent-2: var(--brand-mark); --text: #eceef0; --muted: #a4a9b0; --line: #2c2f34; --gutter: clamp(1.25rem, 4vw, 4rem); display: block; padding: 0; background: #131416; color: var(--text); }
   .ai-factory :is(h1, h2, h3) { background: none; -webkit-text-fill-color: currentColor; margin: 0; text-wrap: balance; }
   .ai-factory h2 { font-size: clamp(2.3rem, 5.6vw, 5rem); font-weight: 800; letter-spacing: -.055em; line-height: 1; }
   .ai-factory :is(.lead, .section-head p, .story-head p) { color: var(--muted); font-size: clamp(1rem, 1.25vw, 1.2rem); line-height: 1.65; text-wrap: pretty; }
@@ -217,23 +214,15 @@ const skyline = renderFactoryFloor([
   .ai-factory .crew-key li { display: flex; align-items: center; gap: .3rem; }
   .ai-factory .crew-key span { display: flex; color: #e4e6e9; }
   @media (max-width: 520px) { .ai-factory .crew-key { display: grid; grid-template-columns: repeat(2, max-content); } }
-  .ai-factory .hall-svg .win { fill: #a8987a; stroke: #c9b792; } .ai-factory .hall-svg .star { opacity: .5; }
-  .ai-factory .hall-svg .slab-t { fill: #26292d; } .ai-factory .hall-svg .wall-f { fill: #31343a; } .ai-factory .hall-svg .wall-t { fill: #454950; }
   #hero-hall .sign { display: none; }
   #hero-hall .hall-station { animation: rise .8s cubic-bezier(.2,.9,.25,1.15) both; animation-delay: calc(.3s + var(--n) * .2s); }
   #bench-hall .is-new { animation: rise .7s cubic-bezier(.2,.9,.25,1.15) both; }
   @keyframes rise { from { opacity: 0; transform: translateY(46px); } }
-  .ai-factory .status { color: var(--muted); font: .78rem/1.6 "JetBrains Mono", monospace; overflow-wrap: anywhere; }
-  .ai-factory .status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: .7rem; border-radius: 50%; background: var(--muted); }
-  .ai-factory .status:is([data-state="passed"], [data-state="running"])::before { background: var(--green); }
-  .ai-factory .status:is([data-state="waiting"], [data-state="retry"])::before { background: var(--yellow); }
-  .ai-factory .status[data-state="failed"] { color: var(--red); } .ai-factory .status[data-state="failed"]::before { background: var(--red); }
 
   .ai-factory .story { padding-top: clamp(6rem, 16vh, 11rem); }
   .ai-factory .story-head { padding-inline: var(--gutter); text-align: center; } .ai-factory .story-head p { margin-top: 1.3rem; }
   .ai-factory .story-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(1rem, 4vw, 4rem); max-width: 1600px; margin-inline: auto; padding-inline: var(--gutter); }
   .ai-factory .story-hall { grid-column: 2; grid-row: 1; position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 1.4rem; }
-  .ai-factory .hall-window { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent), linear-gradient(transparent, #000 14%, #000 84%, transparent); mask-composite: intersect; }
   .ai-factory .story-hall .status { text-align: center; font-size: .9rem; }
   .ai-factory .steps { grid-column: 1; grid-row: 1; list-style: none; }
   .ai-factory .steps li { display: flex; flex-direction: column; justify-content: center; min-height: 88vh; scroll-margin: 6vh; transition: opacity .4s; }

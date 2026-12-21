@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import LinkPreview from "./LinkPreview.astro";
+import FactoryStyles from "./FactoryStyles.astro";
 import BrandMark from "./BrandMark.astro";
 interface Props { title:string; description:string; lead:string; accent:string }
 const { title,description,lead,accent }=Astro.props;
@@ -12,8 +13,12 @@ const { title,description,lead,accent }=Astro.props;
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <link rel="stylesheet" href="/brand.css"/>
   <link rel="icon" href="/favicon.svg"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <title>{title} | Deploy Your Startup</title>
   <meta name="description" content={description}/>
+  <FactoryStyles />
   <LinkPreview title={title} description={description}/>
 </head>
 <body class="showcase">
@@ -23,24 +28,24 @@ const { title,description,lead,accent }=Astro.props;
   </header>
   <main>
     <h1>{lead}<br/><span>{accent}</span></h1>
-    <p>{description}</p>
+    <p class="intro">{description}</p>
     <slot/>
   </main>
   <footer><a href="/showcase">All projects</a><a href="/get-started">Start your Factory ↗</a></footer>
 </body>
 </html>
 <style is:global>
-  body.showcase {background:var(--brand-background);color:#f4f1eb;padding:0 5%;--accent-2:var(--brand-mark)}
-  .showcase :is(header,main,footer) {width:100%;max-width:1068px}
+  body.showcase {background:var(--brand-background);color:#f4f1eb;padding:0 5%;--accent-2:var(--brand-mark);--muted:#a4a9b0}
+  .showcase :is(header,main,footer) {width:100%;max-width:1240px}
   .showcase :is(header,footer) {display:flex;align-items:center;justify-content:space-between;padding:1.6rem 0;border-bottom:1px solid #ffffff20}
   .showcase footer {margin-top:5rem;border-top:1px solid #ffffff20}
   .showcase .brand-symbol {display:block;width:44px;color:var(--brand-mark)}
   .showcase nav {display:flex;gap:clamp(.65rem,3vw,2rem);font-size:clamp(.75rem,2vw,.95rem)}
   .showcase a {font-weight:600;text-decoration:none}
   .showcase a:hover {text-decoration:underline}
-  .showcase h1 {margin:8vh 0 1.5rem;font:800 clamp(2.4rem,8vw,6.8rem)/1 system-ui;letter-spacing:-.07em;background:none;-webkit-text-fill-color:currentColor}
+  .showcase h1 {margin:clamp(1.8rem,6vh,4rem) 0 1.5rem;font:800 clamp(2.4rem,7vw,5.8rem)/1 "Inter",system-ui;letter-spacing:-.065em;background:none;-webkit-text-fill-color:currentColor}
   .showcase h1 span,.showcase small {color:var(--brand-mark)}
-  .showcase p {color:#c6c3be;font-size:clamp(1rem,2vw,1.22rem);max-width:40rem;line-height:1.65;margin:1rem 0 1.6rem}
+  .showcase :is(.intro,article p) {color:#c6c3be;font-size:clamp(1rem,2vw,1.22rem);max-width:40rem;line-height:1.65;margin:1rem 0 1.6rem}
   .showcase h2 {font-size:clamp(1.7rem,4vw,3rem);letter-spacing:-.05em;line-height:1.1;margin:.75rem 0}
   .showcase small {font:.8rem monospace;letter-spacing:.1em}
   .showcase article {border-top:1px solid #ffffff20;margin-top:4rem;padding-top:2.5rem}

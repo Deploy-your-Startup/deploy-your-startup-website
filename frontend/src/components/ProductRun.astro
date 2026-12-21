@@ -1,0 +1,52 @@
+---
+// A product and the line next to it: its screen takes shape while the rocket is built.
+// Built finished, so visitors without JavaScript or motion see the real product at once.
+import FactoryHall from "./FactoryHall.astro";
+import { standardLine, toFrames } from "../factory/line";
+interface Props { id: string; name: string; order: string; image: string; address: string; width?: number; height?: number; hasRework?: boolean; isEager?: boolean }
+const { id, name, order, image, address, width = 1440, height = 900, hasRework = false, isEager = false } = Astro.props;
+const finished = { ...toFrames(standardLine, { isSmooth: !hasRework }).at(-1)!, flight: true };
+---
+<div class="product-run" data-run={id} data-rework={String(hasRework)} data-stage="live">
+  <div class="screen">
+    <p class="bar"><i></i><i></i><i></i><span>{address}</span><b>live</b></p>
+    <div class="glass">
+      <img class="plan" src={image} width={width} height={height} alt="" loading={isEager ? "eager" : "lazy"} />
+      <img class="built" src={image} width={width} height={height} alt={`${name} as visitors see it`} loading={isEager ? "eager" : "lazy"} />
+      <span class="beam" aria-hidden="true"></span>
+    </div>
+  </div>
+  <div class="works">
+    <FactoryHall id={`hall-${id}`} name={order} sign={name} frame={finished} isPicture />
+    <p class="run-line"><span class="status" data-state="passed">handoff · lift-off</span><button type="button" class="again" hidden aria-label={`Build ${name} again`}>↻ Build it again</button></p>
+  </div>
+</div>
+<script>import "../factory/product";</script>
+<style is:global>
+  .product-run { --hall-height: clamp(18rem, 36vw, 31rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(1rem, 2.5vw, 2.5rem); align-items: center; }
+  .product-run .screen { overflow: hidden; border: 1px solid #ffffff24; border-radius: 12px; background: #111214; transition: border-color .6s, box-shadow .6s, transform .6s cubic-bezier(.2,.9,.25,1.15); }
+  .product-run .bar { display: flex; align-items: center; gap: 5px; max-width: none; margin: 0; padding: .55rem .8rem; border-bottom: 1px solid #ffffff14; color: #a4a9b0; font: .68rem/1.4 "JetBrains Mono", monospace; }
+  .product-run .bar i { width: 7px; height: 7px; border-radius: 50%; background: #42474e; }
+  .product-run .bar span { margin-inline: .5rem auto; }
+  .product-run .bar b { padding: .1rem .45rem; border-radius: 4px; background: #34373c; color: #d7dbe0; font-weight: 600; }
+  .product-run .glass { position: relative; overflow: hidden; background: linear-gradient(#ffce7412 1px, transparent 1px), linear-gradient(90deg, #ffce7412 1px, transparent 1px), #15171a; background-size: 28px 28px; }
+  .product-run .glass img { display: block; width: 100%; height: auto; border-radius: 0; }
+  /* The blueprint: the same picture as a faint drawing on the grid. */
+  .product-run .plan { opacity: .2; filter: grayscale(1) contrast(1.5) invert(1); }
+  .product-run .built { position: absolute; inset: 0; transition: clip-path 1.9s steps(9), filter .9s; }
+  .product-run:is([data-stage="plan"], [data-stage="torn"]) .built { clip-path: inset(100% 0 0 0); }
+  .product-run[data-stage="build"] .built { clip-path: inset(0); filter: saturate(.25) brightness(.72); }
+  .product-run[data-stage="check"] .built { filter: saturate(.55) brightness(.82); }
+  .product-run[data-stage="failed"] .built { clip-path: inset(0 0 38% 0); filter: grayscale(.8) brightness(.6); transition-duration: .3s; }
+  .product-run .beam { position: absolute; inset-inline: 0; top: 0; height: 22%; opacity: 0; background: linear-gradient(transparent, #92e4ba4d); border-bottom: 2px solid #b5f3d1; }
+  .product-run[data-stage="check"] .beam { opacity: 1; animation: product-scan 1.3s ease-in-out infinite alternate; }
+  @keyframes product-scan { from { transform: translateY(-60%); } to { transform: translateY(380%); } }
+  .product-run[data-stage="failed"] .screen { border-color: var(--red); } .product-run[data-stage="failed"] .bar b { background: var(--red); color: #18191b; }
+  .product-run[data-stage="live"] .screen { border-color: var(--brand-mark); box-shadow: 0 0 50px #ffce7424; transform: translateY(-6px); }
+  .product-run[data-stage="live"] .bar b { background: var(--green); color: #18191b; }
+  .product-run .works { min-width: 0; }
+  .product-run .run-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem 1.4rem; max-width: none; min-height: 2.8rem; margin: .6rem 0 0; }
+  .product-run .again { padding: .5rem .8rem; border: 1px solid #ffffff30; border-radius: 6px; background: none; color: #eceef0; font: 600 .78rem "Inter", sans-serif; cursor: pointer; }
+  .product-run .again:hover { border-color: var(--brand-mark); }
+  @media (max-width: 760px) { .product-run { --hall-height: 20rem; grid-template-columns: minmax(0, 1fr); } }
+</style>

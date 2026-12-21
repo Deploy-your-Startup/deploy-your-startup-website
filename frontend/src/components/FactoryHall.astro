@@ -1,0 +1,14 @@
+---
+// One hall in the Factory's own drawing. factory/player.ts brings it to life.
+import { drawHall, standardLine } from "../factory/line";
+import type { Frame } from "../factory/line";
+interface Props { id: string; name?: string; sign?: string; frame?: Frame; isPicture?: boolean }
+const { id, name, sign, frame, isPicture = false } = Astro.props;
+// Each station leads to its explanation on the Factory page.
+const hall = drawHall(standardLine, frame, station => `/ai-factory#step-${station}`, { name, sign });
+---
+<div class="hall-window is-wide">
+  <div class="hall-canvas" id={id} inert={isPicture} aria-hidden={isPicture ? "true" : undefined} style={`--scene-ratio:${hall.ratio}`}>
+    <div class="hall-camera"><Fragment set:html={hall.markup} /><slot /></div>
+  </div>
+</div>
