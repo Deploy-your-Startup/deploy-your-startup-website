@@ -1,9 +1,9 @@
 version: 1
 workflows:
   feature:
-    start: specify
+    start: implement
     acceptance: local
-    limits: {plan_revisions: 3, rework: 3, agent_turns: 30, step_seconds: 900}
+    limits: {rework: 3, agent_turns: 30, step_seconds: 900}
     sandbox:
       enabled: false
       image: null
@@ -13,35 +13,24 @@ workflows:
         deny: []
     publish: {mode: local, automatic: false, draft: true, target: main, planning_documents: internal}
     stations:
-      specify:
-        outputs: {}
-        label: Clarify request
-        kind: agent
-        crew: pair
-        draft_action: ''
-        refinement: >-
-          Read the relevant code and tests first. Reuse earlier answers. Ask one short question
-          only if a decision changes the outcome. Otherwise summarize the smallest useful change
-          and how to verify it. Use only a short summary. Do not write a separate specification.
-        inputs: [product.context, testing.review-policy]
-        'on': {pass: approval, questions: specify, failed: stop}
-      approval:
-        label: Approval
-        kind: human
-        'on': {approve: implement, revise: specify, reject: stop}
       implement:
         label: Implement
         kind: agent
         agent_turns: 100
         step_seconds: 3600
-        'on': {pass: verify, failed: stop}
+        inputs: [product.context, testing.review-policy, testing.coverage]
+        instructions: >-
+          Read the relevant code and tests. Ask one focused question only if a missing decision
+          changes the outcome. Otherwise implement the request and its tests. Use prior answers,
+          check failures and review feedback when revising.
+        'on': {pass: verify, questions: implement, failed: stop}
       verify:
         checks: [checks.integration, checks.docs, checks.browser]
         label: Check patch & tests
         kind: script
         setup: [setup.browser]
         step_seconds: 3600
-        'on': {pass: review, failed: rework}
+        'on': {pass: review, failed: implement}
       review:
         label: Review
         kind: agent
@@ -49,13 +38,4 @@ workflows:
         instructions: >-
           Assess the local Astro production build and the evidence from the checks on this candidate.
           Leave live deployment and external provider checks to the operator.
-        'on': {pass: result, revise: rework, failed: stop, questions: verify}
-      rework:
-        label: Rework
-        kind: script
-        inputs: [testing.review-policy, testing.coverage]
-        'on': {pass: implement, failed: stop}
-      result:
-        label: Local result
-        kind: script
-        'on': {failed: stop, pass: complete}
+        'on': {pass: complete, revise: implement, failed: stop, questions: verify}
