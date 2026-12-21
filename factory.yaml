@@ -1,25 +1,41 @@
 version: 1
-extends: hub
 workflows:
   feature:
+    start: implement
     acceptance: local
+    limits: {rework: 3, agent_turns: 30, step_seconds: 900}
+    sandbox:
+      enabled: false
+      image: null
+      network:
+        mode: unrestricted
+        allow: []
+        deny: []
+    publish: {mode: local, automatic: false, draft: true, target: main, planning_documents: internal}
     stations:
-      specify:
-        inputs: [product.context, testing.review-policy]
-      plan_review:
-        inputs: [testing.review-policy, testing.coverage]
       implement:
+        label: Implement
+        kind: agent
         agent_turns: 100
         step_seconds: 3600
-      verify:
-        setup: [setup.browser]
-        checks: [checks.integration, checks.docs, checks.browser]
-        step_seconds: 3600
-      review:
         inputs: [product.context, testing.review-policy, testing.coverage]
         instructions: >-
-          Assess the local Astro production build and the evidence from the
-          checks on this candidate. Leave live deployment and external
-          provider checks to the operator.
-      rework:
-        inputs: [testing.review-policy, testing.coverage]
+          Read the relevant code and tests. Ask one focused question only if a missing decision
+          changes the outcome. Otherwise implement the request and its tests. Use prior answers,
+          check failures and review feedback when revising.
+        'on': {pass: verify, questions: implement, failed: stop}
+      verify:
+        checks: [checks.integration, checks.docs, checks.browser]
+        label: Check patch & tests
+        kind: script
+        setup: [setup.browser]
+        step_seconds: 3600
+        'on': {pass: review, failed: implement}
+      review:
+        label: Review
+        kind: agent
+        inputs: [product.context, testing.review-policy, testing.coverage]
+        instructions: >-
+          Assess the local Astro production build and the evidence from the checks on this candidate.
+          Leave live deployment and external provider checks to the operator.
+        'on': {pass: complete, revise: implement, failed: stop, questions: verify}
