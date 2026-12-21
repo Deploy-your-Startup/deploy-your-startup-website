@@ -185,6 +185,8 @@ test("GIVEN a visitor WHEN the site builds THEN real products and sample observa
   assert.match(page("showcase/kartenalbum/"), /wishlist.webp/);
   assert.match(page("showcase/search/"), /invented observations/);
   assert.match(page("ai-factory/"), /sample orders/);
-  assert.match(page("get-started/"), /demos\/engine-search/);
+  // THEN the sample leads to a Factory of their own instead of a demo folder.
+  assert.match(page("showcase/search/"), /install\.sh \| bash -s -- --onboard/);
+  for (const path of ["showcase/search/", "ai-factory/", "get-started/"]) assert.doesNotMatch(page(path), /demos\/engine-search/);
   assert.match(page("faq/"), /You collect the observations/);
 });
