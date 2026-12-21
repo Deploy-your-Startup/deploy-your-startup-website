@@ -1,5 +1,7 @@
 ---
 import Showcase from "../../components/Showcase.astro";
+import Command from "../../components/Command.astro";
+import { onboardingCommand } from "../../config";
 import FactoryHall from "../../components/FactoryHall.astro";
 const steps = [
   { title: "Brief", copy: "A search returns no matches. Show a short hint so the visitor can try a broader term.", action: "Approve brief" },
@@ -42,7 +44,12 @@ const recipes = ["Noodle soup", "Spicy tofu curry", "Tomato pasta", "Lemon noodl
     </section>)}
     <section hidden><div><h2></h2><p>Your decision ends this example. No data has been sent.</p></div><div><button>Start again</button></div></section>
   </article>
-  <p class="more">In the Hub, you enter your own totals and decide what to do with the result. <a href="https://github.com/Deploy-your-Startup/startup-factory-hub/tree/main/demos/engine-search">Run the full demo locally ↗</a></p>
+  <article class="own" aria-labelledby="own-title">
+    <h2 id="own-title">That was the sample.<br />Now build your own Factory.</h2>
+    <p>One command sets up your Factory workspace and your first project. The first order is yours.</p>
+    <Command id="onboarding-code" command={onboardingCommand} label="Paste into your terminal" />
+    <a href="/get-started">See what you need to get started →</a>
+  </article>
 </Showcase>
 <script>import "../../factory/search";</script>
 <style>
@@ -77,7 +84,9 @@ const recipes = ["Noodle soup", "Spicy tofu curry", "Tomato pasta", "Lemon noodl
   .tally .seen { background: #6d6a62; border-color: #6d6a62; animation: pop .4s calc(var(--i) * .12s) both; }
   .tally .opened { background: var(--brand-mark); border-color: var(--brand-mark); }
   .tally span { flex-basis: 100%; color: #c6c3be; font: .8rem "JetBrains Mono", monospace; }
-  .more { margin-top: 2.5rem; color: var(--muted); line-height: 1.6; }
+  :global(.showcase) article.own { max-width: 780px; margin: 5rem auto 0; padding-top: 3.5rem; border-top: 1px solid #ffffff20; text-align: center; }
+  .own > p { margin-inline: auto; }
+  .own :global(.install-shell) { margin-bottom: 1.4rem; }
   .lab :global(.is-stopped) { filter: grayscale(1) brightness(.6); }
   .lab :global(.hall-canvas) { transition: filter .4s; }
   /* The hall reaches into the empty corner next to the headline, so the first decision is in view. */

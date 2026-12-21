@@ -29,7 +29,7 @@ import { onboardingCommand, installCommand, pitchCommand } from "../config";
       <section aria-labelledby="start-title">
         <p class="eyebrow">GET STARTED</p>
         <h1 id="start-title">Your first startup<br /><span>starts here.</span></h1>
-        <nav aria-label="Choose a starting point"><a href="#app">Build an app</a><a href="#pitch">Launch a landing page</a><a href="#hub">Explore the Hub</a></nav>
+        <nav aria-label="Choose a starting point"><a href="#app">Build an app</a><a href="#pitch">Launch a landing page</a><a href="/showcase/search">Try it in the browser</a></nav>
         <h2 id="app">Build an app</h2>
         <p class="intro">Run this command. The CLI guides you through login,<br class="desktop-break" /> setup checks, your own Factory workspace and your first project.</p>
         <Command id="onboarding-code" command={onboardingCommand} label="Paste into your terminal" />
@@ -40,10 +40,6 @@ import { onboardingCommand, installCommand, pitchCommand } from "../config";
           <Command id="pitch-code" command={pitchCommand} label="Landing page" />
         </details>
 
-        <details id="hub"><summary>Explore the Factory Hub</summary>
-          <p><a href="/showcase/search">Try the interactive example</a> in your browser. To run the sample factories locally, bring Docker Compose with !override support and Python 3. The demo uses local sample responses and needs disk space for the images.</p>
-          <a href="https://github.com/Deploy-your-Startup/startup-factory-hub/tree/main/demos/engine-search">Open the setup guide ↗</a>
-        </details>
       </section>
       <script>
         function revealPath(): void {

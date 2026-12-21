@@ -126,8 +126,10 @@ test("GIVEN onboarding WHEN choosing alternative routes THEN their instructions 
   await page.goto("/get-started");
   await page.getByRole("link",{name:"Launch a landing page"}).click();
   await expect(page.locator("#pitch-code")).toBeVisible();
-  await page.getByRole("link",{name:"Explore the Hub"}).click();
-  await expect(page.getByRole("link",{name:/Open the setup guide/})).toBeVisible();
+  await page.getByRole("link",{name:"Try it in the browser"}).click();
+  await expect(page.getByRole("button",{name:"Approve brief"})).toBeVisible();
+  // The sample ends with the command for the visitor's own Factory.
+  await expect(page.locator("#onboarding-code")).toContainText("bash -s -- --onboard");
 });
 
 test("GIVEN the homepage WHEN it opens THEN the headline has its rocket and the real hall runs below", async ({page}) => {

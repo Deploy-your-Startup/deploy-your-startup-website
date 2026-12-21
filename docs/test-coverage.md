@@ -174,7 +174,7 @@ The site browser suite checks the gold and blue wordmark on all five pages.
 
 ## Product discovery
 
-The rendered landing suite checks links, the feature story, sample disclosures and Hub setup.
+The rendered landing suite checks links, the feature story, sample disclosures and the way to an own Factory.
 The site browser suite follows the showcase through a decision and reset, compares sample orders
 with their stations in the hall at desktop and mobile widths, and opens both alternative setup paths.
 It checks the rocket in the headline, the running hall on the homepage, one product run from
