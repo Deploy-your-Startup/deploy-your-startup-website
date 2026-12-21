@@ -1,8 +1,10 @@
 ---
 import Showcase from "../../components/Showcase.astro";
+import ProductRun from "../../components/ProductRun.astro";
 ---
 <Showcase title="Kartenalbum" lead="Which pack" accent="should I buy?" description="For a collector, two booster packs can be worlds apart. For a friend buying a gift, the wrappers can look almost identical.">
-  <img src="/showcase/wishlist.webp" width="1068" height="365" alt="Kartenalbum shows a ranked booster wish list with a link to create your own."/>
+  <ProductRun id="wishlist" name="Kartenalbum" order="Share one wish list" address="kartenalbum.de" image="/showcase/wishlist.webp" width={1068} height={365} hasRework isEager />
+  <p class="note">The screenshot shows the real wish list. The run next to it is an illustration.</p>
   <article><small>01 / THE FEATURE</small><h2>One list. Two different jobs.</h2>
     <p>The collector chooses packs, puts the most wanted one first and shares a link. A friend opens the list without signing up and can match the pack artwork at the store.</p>
     <a href="https://kartenalbum.de">Explore Kartenalbum ↗</a>
@@ -15,3 +17,6 @@ import Showcase from "../../components/Showcase.astro";
     <a href="/showcase/search">Try a sample experiment with search →</a>
   </article>
 </Showcase>
+<style>
+  .note {margin-top:1rem;color:var(--muted);font-size:.85rem}
+</style>

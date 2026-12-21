@@ -90,16 +90,22 @@ test("GIVEN the gold identity WHEN visiting the site THEN the mark stays gold", 
 });
 
 for (const width of [1440,390]) {
-  test(`GIVEN a ${width}px visitor WHEN inspecting sample packages THEN the handoff and approval are distinct`, async ({page}) => {
+  test(`GIVEN a ${width}px visitor WHEN picking sample orders THEN each one stands at its own station`, async ({page}) => {
+    // GIVEN reduced motion, so an order appears where it stands without playing its way there.
     await page.setViewportSize({width,height:900});
     await page.emulateMedia({reducedMotion:"reduce"});
     await page.goto("/ai-factory/#packages");
-    await expect(page.getByText("Back to build")).toBeVisible();
-    await page.getByRole("button",{name:"Inspect Booking form"}).click();
+    const station = page.locator("#orders-hall [data-selected='true']");
+    await expect(page.getByText("Back to build",{exact:true})).toBeVisible();
+    await expect(page.locator("#orders-hall .pallet:visible")).toHaveCount(3);
+    // WHEN the visitor picks the other orders, THEN report and hall agree.
+    await page.getByRole("button",{name:/01 · Booking form/}).click();
     await expect(page.getByText("Awaiting approval",{exact:true})).toBeVisible();
+    await expect(station).toHaveAttribute("data-label","Approve the brief");
     await page.getByRole("button",{name:/03 · Shared list/}).click();
     await expect(page.getByText("Ready for handoff",{exact:true})).toBeVisible();
-    await expect(page.getByRole("button",{name:"Pause motion"})).toBeHidden();
+    await expect(station).toHaveAttribute("data-role","handoff");
+    await expect(page.locator("#orders-hall .pallet:visible")).toHaveCount(3);
   });
   test(`GIVEN a ${width}px visitor WHEN exploring the showcase THEN they can make and reset an experiment decision`, async ({page}) => {
     await page.setViewportSize({width,height:900});
@@ -124,18 +130,55 @@ test("GIVEN onboarding WHEN choosing alternative routes THEN their instructions 
   await expect(page.getByRole("link",{name:/Open the setup guide/})).toBeVisible();
 });
 
-test("GIVEN a paused mobile line WHEN a package reaches the rocket THEN it still accepts a tap", async ({page}) => {
-  await page.setViewportSize({width:390,height:900});
-  await page.goto("/ai-factory/#packages");
-  await page.getByRole("button",{name:"Pause motion"}).click();
-  const parcel = page.getByRole("button",{name:"Inspect Shared list"});
-  // Freeze the handoff at the launch pad, independent of browser timing.
-  await parcel.evaluate(element => {
-    const animation = element.getAnimations()[0];
-    animation.currentTime = 2000;
-  });
-  await parcel.click({timeout:4000});
-  await expect(page.getByText("Ready for handoff",{exact:true})).toBeVisible();
-  await page.getByRole("button",{name:"Resume motion"}).click();
-  await expect(page.getByRole("button",{name:"Pause motion"})).toBeVisible();
+test("GIVEN the homepage WHEN it opens THEN the headline has its rocket and the real hall runs below", async ({page}) => {
+  await page.goto("/");
+  await expect(page.locator("h1 .headline-rocket")).toHaveCSS("animation-name","launch");
+  const pallet = page.locator("#home-hall [data-pallet]");
+  await expect(pallet).toHaveAttribute("data-work","build",{timeout:20_000});
+  await expect(pallet).toHaveAttribute("data-working","true");
+});
+
+test("GIVEN the showcase WHEN picking a works on the floor THEN its product goes from blueprint to live", async ({page}) => {
+  test.setTimeout(60_000);
+  await page.goto("/showcase/");
+  // The steam keeps the link's box moving, so the keyboard opens it.
+  await page.getByRole("link",{name:"Gaming Buch Club, Live"}).press("Enter");
+  await expect(page).toHaveURL(/#club$/);
+  const run = page.locator('[data-run="club"]');
+  await expect(run).toHaveAttribute("data-stage","plan",{timeout:10_000});
+  await expect(run).toHaveAttribute("data-stage","build",{timeout:15_000});
+  await expect(run).toHaveAttribute("data-stage","live",{timeout:20_000});
+  await expect(run.locator("[data-pallet]")).toHaveAttribute("data-flight","true");
+  await run.getByRole("button",{name:"Build Gaming Buch Club again"}).click();
+  await expect(run).toHaveAttribute("data-stage","plan");
+});
+
+test("GIVEN reduced motion WHEN opening the showcase THEN every product is shown finished", async ({page}) => {
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/showcase/");
+  await expect(page.locator('[data-run][data-stage="live"]')).toHaveCount(5);
+  await expect(page.getByRole("button",{name:/again/})).toHaveCount(0);
+});
+
+test("GIVEN the search experiment WHEN the visitor runs the line THEN the app gets its hint and lifts off", async ({page}) => {
+  test.setTimeout(60_000);
+  await page.goto("/showcase/search/");
+  const hint = page.getByText("Try fewer words.",{exact:false}).first();
+  const search = page.getByRole("searchbox",{name:"Search recipes"});
+  // GIVEN the released app, an empty search says nothing, but a match is found.
+  await expect(hint).toBeHidden();
+  await search.fill("noodle");
+  await expect(page.getByRole("listitem").filter({hasText:"Noodle soup"})).toBeVisible();
+  await search.fill("noodle soup with tofu");
+  // WHEN the first build fails its check, THEN the hint is still missing.
+  await page.getByRole("button",{name:"Approve brief"}).click();
+  await expect(page.getByRole("heading",{name:"Check failed"})).toBeVisible({timeout:15_000});
+  await expect(hint).toBeHidden();
+  // WHEN the second build passes, THEN the hint ships with the rocket.
+  await page.getByRole("button",{name:"Send back to build"}).click();
+  await page.getByRole("button",{name:"Run checks again"}).click();
+  await expect(page.getByRole("heading",{name:"Checks passed"})).toBeVisible({timeout:15_000});
+  await expect(hint).toBeVisible();
+  await expect(page.locator("#lab")).toHaveAttribute("data-app","live",{timeout:20_000});
+  await expect(page.locator("#search-hall [data-pallet]")).toHaveAttribute("data-flight","true");
 });

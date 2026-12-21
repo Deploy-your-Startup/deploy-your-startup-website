@@ -1,26 +1,51 @@
 ---
 import Showcase from "../../components/Showcase.astro";
+import ProductRun from "../../components/ProductRun.astro";
+import { drawFloor } from "../../factory/floor";
 const products = [
-  ["cards","Kartenalbum","A collector can rank booster packs and send friends a single wish list. The recipient can open it without an account.","https://kartenalbum.de"],
-  ["club","Gaming Buch Club","Browse the games the club has played, from the latest pick back through earlier rounds.","https://gamingbuchclub.de"],
-  ["week","WeekWeaver","Try grouping meetings into smaller windows and see how much uninterrupted time remains in a week.","https://weekweaver.app"],
-  ["phil","About Phil","One developer’s portfolio brings projects, tools and personal experiments together.","https://aboutphil.de"],
-  ["puff","Panda & Puff","A private shisha journal. The public page shows the sign-in experience.","https://shisha.justin-salzburg.de"]
+  { id: "cards", name: "Kartenalbum", address: "kartenalbum.de", order: "Share one wish list", hasRework: true, story: "A collector can rank booster packs and send friends a single wish list. The recipient can open it without an account." },
+  { id: "club", name: "Gaming Buch Club", address: "gamingbuchclub.de", order: "Browse earlier rounds", story: "Browse the games the club has played, from the latest pick back through earlier rounds." },
+  { id: "week", name: "WeekWeaver", address: "weekweaver.app", order: "Group the meetings", story: "Try grouping meetings into smaller windows and see how much uninterrupted time remains in a week." },
+  { id: "phil", name: "About Phil", address: "aboutphil.de", order: "Bring projects together", story: "One developer’s portfolio brings projects, tools and personal experiments together." },
+  { id: "puff", name: "Panda & Puff", address: "shisha.justin-salzburg.de", order: "Keep the journal private", story: "A private shisha journal. The public page shows the sign-in experience." },
 ];
+const floor = drawFloor([
+  ...products.map(({ id, name }) => ({ label: name, href: `#${id}`, status: "running", statusLabel: "Live", stations: "ppppppp" })),
+  { label: "Your idea", href: "/get-started", status: "setup", statusLabel: "Plot reserved", stations: "ooooooo" },
+], "Pick a works");
 ---
-<Showcase title="Showcase" lead="Built in" accent="the Factory." description="Five live projects to explore. Start with a collector’s wish list or try a sample Factory run from the first check to the product decision.">
-  <a href="/showcase/search">Try the interactive search demo →</a>
-  {products.map(([id,name,story,url],index)=><article id={id}>
-    <a href={url}><img src={`/showcase/${id}.webp`} loading={index?"lazy":"eager"} alt={`${name} public homepage`} width="1440" height="900"/></a>
-    <div><small>0{index+1} / 05</small><h2>{name}</h2><p>{story}</p>
-    {id==="cards" && <a class="story" href="/showcase/kartenalbum">Read the feature story →</a>}
-    <a href={url}>Visit {name} ↗</a></div>
+<Showcase title="Showcase" lead="Built in" accent="the Factory." description="Five live products, one works each. Pick one and watch it go down the line, from blueprint to lift-off.">
+  <div class="floor" set:html={floor} />
+  <p class="note">The screenshots show the real products. The runs are illustrations, not recordings of past orders.</p>
+  {products.map(({ id, name, story, address, order, hasRework }, index) => <article id={id}>
+    <header class="product-head">
+      <div><small>0{index + 1} / 05</small><h2>{name}</h2></div>
+      <div><p>{story}</p>
+        <span class="links"><a href={`https://${address}`}>Visit {name} ↗</a>{id === "cards" && <a href="/showcase/kartenalbum">Read the feature story →</a>}</span></div>
+    </header>
+    <ProductRun id={id} name={name} order={order} address={address} image={`/showcase/${id}.webp`} hasRework={hasRework} />
   </article>)}
+  <article class="next">
+    <h2>One plot is still free.</h2>
+    <p>Bring an idea, or steer a sample order through the hall yourself.</p>
+    <span class="links"><a class="primary" href="/get-started">Start your Factory ↗</a><a href="/showcase/search">Try the interactive search demo →</a></span>
+  </article>
 </Showcase>
 <style>
-  article {display:grid;grid-template-columns:1.6fr 1fr;gap:5%;align-items:center;scroll-margin-top:1rem}
-  article:nth-of-type(even) {grid-template-columns:1fr 1.6fr}
-  article:nth-of-type(even) div {order:-1}
-  .story {display:block;margin-bottom:1rem}
-  @media(max-width:760px){article:nth-of-type(n){grid-template-columns:1fr;gap:1.5rem}article:nth-of-type(n) div{order:0}}
+  .floor {margin-top:-1rem}
+  /* The headline stands in the empty corner above the floor, so the works are in the first view. */
+  @media(min-width:1000px){.floor{width:82%;margin:-15.5rem 0 0 auto} :global(.showcase h1),:global(.showcase .intro){position:relative;z-index:1;pointer-events:none} :global(.showcase .intro){max-width:22rem}}
+  .floor :global(.campus-svg) {width:100%;max-height:none}
+  .note {color:var(--muted);font-size:.85rem;text-align:center}
+  article {scroll-margin-top:1rem}
+  :global(.showcase) article {margin-top:6rem}
+  article .product-head {display:grid;grid-template-columns:1fr 1.12fr;gap:clamp(1rem,2.5vw,2.5rem);align-items:end;padding:0;border:0;margin-bottom:2rem}
+  .product-head h2 {margin-bottom:0}
+  .product-head p {margin:0 0 .8rem}
+  .links {display:flex;flex-wrap:wrap;gap:.6rem 1.6rem;align-items:center}
+  .next {text-align:center}
+  .next p {margin-inline:auto}
+  .next .links {justify-content:center}
+  .primary {padding:1rem 1.4rem;border-radius:.5rem;background:var(--brand-mark);color:#18191b}
+  @media(max-width:760px){article .product-head{grid-template-columns:1fr}}
 </style>

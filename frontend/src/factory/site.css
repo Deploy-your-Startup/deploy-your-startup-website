@@ -1,0 +1,16 @@
+/* How this site frames the Factory's drawings. hall.css stays a copy of the original. */
+:root { --green: #64dba0; --yellow: #f4c572; --red: #f18683; }
+/* :root outweighs the state rules of hall.css: this site always keeps the lights on. */
+:root .hall-svg .win { fill: #a8987a; stroke: #c9b792; }
+:root .hall-svg .star { opacity: .5; }
+:root .hall-svg .slab-t { fill: #26292d; } :root .hall-svg .wall-f { fill: #31343a; } :root .hall-svg .wall-t { fill: #454950; }
+.hall-window { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent), linear-gradient(transparent, #000 14%, #000 84%, transparent); mask-composite: intersect; }
+/* A fixed height with the hall in the middle. What the camera zooms past the hall's own box stays in view. */
+.hall-window.is-wide { display: grid; justify-items: center; mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 7%, #000 93%, transparent); }
+.hall-window.is-wide .hall-canvas { width: min(100%, calc(var(--hall-height) * var(--scene-ratio))); }
+.hall-station { text-decoration: none; }
+.status { color: var(--muted); font: .78rem/1.6 "JetBrains Mono", monospace; overflow-wrap: anywhere; }
+.status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: .7rem; border-radius: 50%; background: var(--muted); }
+.status:is([data-state="passed"], [data-state="running"])::before { background: var(--green); }
+.status:is([data-state="waiting"], [data-state="retry"])::before { background: var(--yellow); }
+.status[data-state="failed"] { color: var(--red); } .status[data-state="failed"]::before { background: var(--red); }

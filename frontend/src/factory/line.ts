@@ -168,19 +168,27 @@ export function toFrames(options: LineOptions, { isSmooth = false } = {}): Frame
   });
 }
 
+// The sample orders of the Factory page, each up to the station where it stands now.
+export type OrderId = "01" | "02" | "03";
+export function orderFrames(id: OrderId): Frame[] {
+  const frames = toFrames(standardLine, { isSmooth: id === "03" });
+  const last = { "01": "approve", "02": "rework", "03": "handoff" }[id];
+  return frames.slice(0, frames.findIndex(frame => frame.visit.station === last) + 1);
+}
+
 const workFor: Record<string, string> = {
   "feature.prepare": "think", "sprowi.plan-review": "inspect", "factory.approval": "stamp", "sprowi.implement": "build",
   "sprowi.verify": "test", "sprowi.review": "inspect", "factory.rework": "repair",
 };
 
-export function drawHall(options: LineOptions, frame?: Frame, hrefOf: (id: string) => string = id => `#${id}`): { markup: string; ratio: string; aspect: string } {
+export function drawHall(options: LineOptions, frame?: Frame, hrefOf: (id: string) => string = id => `#${id}`, { name = "factory.yaml", sign }: { name?: string; sign?: string } = {}): { markup: string; ratio: string; aspect: string } {
   const scene = sceneOf(options);
   for (const edge of frame?.travelled ?? []) {
     const [source, target] = edge.split(":").map(id => scene.stations.get(id)?.index);
     scene.travelled.add(`${source}:${target}`);
   }
   return renderHallScene(scene, {
-    html, name: "factory.yaml", live: true, flight: frame?.flight ?? false,
+    html, name, sign, live: true, flight: frame?.flight ?? false,
     workpiece: frame?.workpiece ?? "plan", parts: frame?.parts ?? [], adds: frame?.adds ?? [], working: false,
     workOf: station => workFor[station.uses] ?? "none",
     selected: frame && scene.stations.get(frame.visit.station),

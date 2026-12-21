@@ -1,0 +1,40 @@
+---
+// Three sample orders in one hall. factory/page.ts plays the one a visitor picks.
+import FactoryHall from "./FactoryHall.astro";
+import { drawHall, orderFrames, standardLine } from "../factory/line";
+import type { OrderId } from "../factory/line";
+const orders: { id: OrderId; name: string; status: string; message: string }[] = [
+  { id: "01", name: "Booking form", status: "Awaiting approval", message: "Two scenarios proposed. Review the brief before work begins." },
+  { id: "02", name: "Search hint", status: "Back to build", message: "The empty search screen had no hint. The builder gets the failed check and tries again." },
+  { id: "03", name: "Shared list", status: "Ready for handoff", message: "Both sharing checks passed. Inspect the patch and decide whether to merge." },
+];
+const selected: OrderId = "02";
+const parked = orders.map(({ id }) => {
+  const frame = { ...orderFrames(id).at(-1)!, flight: false };
+  const { markup } = drawHall(standardLine, frame);
+  // Only the selected order has the pallet that the player moves.
+  return markup.slice(markup.indexOf('<div class="pallet"')).replace(" data-pallet ", ` data-parked="${id}"${id === selected ? " hidden" : ""} `);
+}).join("");
+---
+<div class="orders">
+  <div class="order-tabs" role="group" aria-label="Sample orders">
+    {orders.map(({ id, name }) => <button type="button" data-order={id} aria-pressed={String(id === selected)}>{id} · {name}</button>)}
+  </div>
+  <FactoryHall id="orders-hall" name="Three sample orders" frame={orderFrames(selected).at(-1)} isPicture><Fragment set:html={parked} /></FactoryHall>
+  <div class="order-report" aria-live="polite">
+    {orders.map(({ id, status, message }) => <p data-report={id} hidden={id !== selected}><strong>{status}</strong> {message}</p>)}
+  </div>
+</div>
+<style is:global>
+  .orders { --hall-height: clamp(19rem, 46vw, 40rem); margin-top: 3rem; text-align: center; }
+  .orders .hall-window { margin-top: 1.4rem; }
+  .orders .pallet[hidden] { display: none; }
+  .orders .pallet[data-parked] { z-index: 3; opacity: .6; }
+  .order-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+  .order-tabs button { padding: .8rem 1.1rem; border: 1px solid #ffffff30; border-radius: 8px; background: none; color: #c9ccd1; font: 600 .9rem "Inter", sans-serif; cursor: pointer; }
+  .order-tabs button:hover { border-color: var(--brand-mark); }
+  .order-tabs button[aria-pressed="true"] { border-color: var(--brand-mark); background: var(--brand-mark); color: #18191b; }
+  .order-report { min-height: 6rem; margin-top: 1rem; }
+  .order-report p { max-width: 36rem; margin: 0 auto; color: var(--muted); line-height: 1.6; }
+  .order-report strong { display: block; margin-bottom: .3rem; font-size: 1.15rem; }
+</style>

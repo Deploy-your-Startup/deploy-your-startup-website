@@ -15,6 +15,7 @@ interface HallOptions {
   flight: boolean;
   live: boolean;
   name: string;
+  sign?: string;
 }
 interface Workshop { label: string; href: string; status: string; statusLabel: string; stations: string[]; hubWorkflow?: string }
 

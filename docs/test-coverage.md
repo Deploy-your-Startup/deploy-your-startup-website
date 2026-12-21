@@ -175,7 +175,11 @@ The site browser suite checks the gold and blue wordmark on all five pages.
 ## Product discovery
 
 The rendered landing suite checks links, the feature story, sample disclosures and Hub setup.
-The site browser suite follows the showcase through a decision and reset, inspects package
-reports with reduced motion at desktop and mobile widths, and opens both alternative setup paths.
-These local examples have no authenticated actions or free-form input. They do not execute a
+The site browser suite follows the showcase through a decision and reset, compares sample orders
+with their stations in the hall at desktop and mobile widths, and opens both alternative setup paths.
+It checks the rocket in the headline, the running hall on the homepage, one product run from
+blueprint to live, the finished showcase with reduced motion, and the search demo from the blank
+result to the shipped hint. The search demo filters invented recipes in the browser; nothing is sent.
+The looping floor of the community section has no scenario.
+These local examples have no authenticated actions. They do not execute a
 Hub job or establish real product outcomes. External product destinations require separate checks.

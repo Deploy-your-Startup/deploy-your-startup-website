@@ -1,6 +1,8 @@
 ---
 import "../styles/global.css";
-import Transit from "../components/Transit.astro";
+import FactoryStyles from "../components/FactoryStyles.astro";
+import FactoryHall from "../components/FactoryHall.astro";
+import SharedFix from "../components/SharedFix.astro";
 import Command from "../components/Command.astro";
 import Rocket from "../components/Rocket.astro";
 import LinkPreview from "../components/LinkPreview.astro";
@@ -27,6 +29,7 @@ const baseDomain = "deploy-your-startup.com";
     />
     <title>Deploy Your Startup</title>
     <meta name="description" content={description} />
+    <FactoryStyles />
     <LinkPreview title="Deploy Your Startup" description={description} />
   </head>
   <body class="landing">
@@ -40,10 +43,10 @@ const baseDomain = "deploy-your-startup.com";
       </header>
       <section class="hero" aria-labelledby="hero-title">
         <p class="eyebrow">THE STARTUP FACTORY · EARLY ACCESS ON MACOS</p>
-        <h1 id="hero-title">Build your idea.<br /><span>Find out what works.</span></h1>
+        <h1 id="hero-title"><span class="headline-lead">Build your idea.<span class="headline-rocket" aria-hidden="true"><Rocket /><i class="rocket-trail"></i></span></span><br /><span>Find out what works.</span></h1>
         <p class="pitch">Build with AI, ship in your own accounts and learn from real users.<br />You decide what to build next.</p>
         <div class="buttons"><a class="start" href="/get-started">Start building ↗</a><a href="/ai-factory">Explore the Factory →</a></div>
-        <Transit mode="hero" />
+        <div class="hero-hall"><FactoryHall id="home-hall" name="factory.yaml" /></div>
       </section>
       <p class="onboarding-note">Ideas in. Startups out. <a class="teaser-link" href="/videos/startup-factory-teaser.mp4" data-teaser-open><span aria-hidden="true">▶ </span>Watch the 30-second teaser</a></p>
       <dialog class="teaser-dialog" aria-label="Deploy Your Startup teaser">
@@ -222,7 +225,7 @@ const baseDomain = "deploy-your-startup.com";
       <section class="chapter">
         <h2>Built once. Better for everyone.</h2>
         <p>You catch a bug in a deployment check. Share the fix in a pull request. Other owners can review the template update and apply it to their own projects.</p>
-        <Transit mode="community" />
+        <SharedFix />
         <p>Share what you learn. Keep what you build.</p>
         <a href="https://github.com/Deploy-your-Startup/startup-factory-template">Contribute on GitHub ↗</a>
       </section>
@@ -257,6 +260,10 @@ const baseDomain = "deploy-your-startup.com";
       </div>
     </footer>
     <script>
+      import { loopRuns } from "../factory/player";
+      const homeHall = document.querySelector<HTMLElement>('#home-hall');
+      if (homeHall) loopRuns(homeHall);
+
       // The teaser link stays a plain video link without JavaScript; with it, the video plays in a dialog.
       const teaserDialog = document.querySelector<HTMLDialogElement>('.teaser-dialog');
       const teaserVideo = teaserDialog?.querySelector('video');
@@ -269,7 +276,8 @@ const baseDomain = "deploy-your-startup.com";
       teaserDialog?.addEventListener('click', event => { if (event.target === teaserDialog) teaserDialog.close(); });
       teaserDialog?.addEventListener('close', () => teaserVideo?.pause());
 
-      const headlineRocket = document.querySelector<HTMLElement>('.headline-rocket');
+      // Copying the command launches the rocket next to it.
+      const headlineRocket = document.querySelector<HTMLElement>('.chapter .headline-rocket');
       document.addEventListener('command-copied', event => {
         const { id } = (event as CustomEvent<{ id: string }>).detail;
         if (id !== 'onboarding-code' || !headlineRocket || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -380,7 +388,7 @@ const baseDomain = "deploy-your-startup.com";
   .eyebrow { color: var(--muted); font: 0.65rem "JetBrains Mono", monospace; letter-spacing: 0.13em; margin-bottom: 1.5rem; }
   h1 { font-family: "Inter", sans-serif; font-size: clamp(3rem, 8vw, 5.7rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.065em; background: none; -webkit-text-fill-color: currentColor; color: #e7e7e4; margin: 0; }
   h1 span { color: var(--accent); }
-  .headline-lead { display: inline-block; position: relative; color: #e7e7e4; }
+  h1 .headline-lead, .headline-lead { display: inline-block; position: relative; color: #e7e7e4; }
   .headline-rocket { position: absolute; width: 0.4em; height: 0.5em; right: -0.62em; top: 0.05em; color: var(--brand-mark); pointer-events: none; animation: launch 16s -10s infinite cubic-bezier(.4,0,.2,1); }
   .headline-rocket :global(svg) { display: block; width: 100%; height: 100%; transform: rotate(35deg); }
   .rocket-trail { position: absolute; width: 1px; height: 0.65em; background: linear-gradient(#ffce7466, transparent); top: 83%; left: 14%; transform: rotate(35deg); transform-origin: top; opacity: 0; animation: exhaust 16s -10s infinite ease; }
@@ -592,6 +600,11 @@ const baseDomain = "deploy-your-startup.com";
   .hero .eyebrow {color:var(--accent); margin:0 0 1.4rem; font: .68rem/1.6 monospace;letter-spacing:.13em}
   .pitch,.chapter p {color:#c1beb8;line-height:1.65;font-size:clamp(.96rem,1.7vw,1.14rem);margin:1.5rem auto;max-width:38rem}
   .buttons {margin-bottom:1.2rem}
+  /* The hall fills the rest of the first screen, so the run is in view. It is wider than the text. */
+  .hero-hall { --hall-height: clamp(21rem, 100svh - 29rem, 40rem); position: relative; width: min(100vw, 1400px); left: 50%; transform: translateX(-50%); }
+  .hero-hall :global(.sign) { display: none; }
+  .hero-hall :global(.hall-station) { animation: rise .8s cubic-bezier(.2,.9,.25,1.15) both; animation-delay: calc(.3s + var(--n) * .2s); }
+  @keyframes rise { from { opacity: 0; transform: translateY(46px); } }
   .start {display:inline-block;background:var(--accent);color:#18191b;border-radius:.5rem;padding:1rem 1.4rem}
   .chapter { margin:clamp(5rem,10vw,9rem) auto 2rem }
   .chapter h2,.harness-intro h2 { font-size:clamp(2rem,5vw,3.8rem);letter-spacing:-.065em;line-height:1.06;margin-bottom:1.8rem }
@@ -607,7 +620,7 @@ const baseDomain = "deploy-your-startup.com";
     nav,.buttons {gap:.8rem} nav a {font-size:.77rem}
     .masthead {flex-direction:column}
     .hero h1 {font-size:9.15vw}
-    .headline-lead {max-width:85%}
+    .chapter .headline-lead {max-width:85%}
     .hero .eyebrow {font-size:.58rem}
     .screens {flex-direction:column;gap:1.2rem}
     .screens a {width:84%}
