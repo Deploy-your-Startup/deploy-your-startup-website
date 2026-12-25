@@ -133,7 +133,17 @@ jobs:
         with:
           ref: ${{ needs.release.outputs.sha || github.sha }}
       - name: Install Factory workspace prerequisites
-        run: brew install mise yq gh
+        run: |
+          gh --version
+          yq --version
+          # Intel Homebrew builds the mise dependency chain from source.
+          mkdir -p "$RUNNER_TEMP/bin"
+          cd "$RUNNER_TEMP/bin"
+          curl -fsSL --retry 3 https://github.com/jdx/mise/releases/download/v2026.12.8/mise-v2026.12.8-macos-x64 -o mise
+          echo "9df7cbba3e5ff56192997bcd6427f8e79fef4bcdda03d2ef61898dc36980dd73  mise" | shasum -a 256 -c -
+          chmod +x mise
+          ./mise --version
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: Test real installer and published CLI through Factory setup
         run: python3 scripts/check_installer_factory_e2e.py
 
