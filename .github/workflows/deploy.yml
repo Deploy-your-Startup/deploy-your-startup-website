@@ -126,7 +126,8 @@ jobs:
   installer-factory:
     needs: release
     if: ${{ always() && (github.event_name == 'pull_request' || needs.release.outputs.deploy == 'true') }}
-    runs-on: macos-latest
+    # GitHub often has no free arm64 macOS runner, which cancelled whole deployments.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
