@@ -3,8 +3,8 @@
 set -euo pipefail
 
 # scripts/update_cli_release.py advances the display version and its exact commit together.
-startup_cli_version="v0.1.123"
-startup_cli_commit="c32275f6e921590e4552292b43fae80b1ef729b0"
+startup_cli_version="v0.1.124"
+startup_cli_commit="9e3559bb7ef6a480ccaa072c06a0ec1a9437a1f3"
 
 startup_onboard=false
 startup_new_terminal=false
