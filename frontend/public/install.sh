@@ -150,6 +150,17 @@ if "$startup_onboard"; then
     case "$status" in *"'read:packages'"*|*"'write:packages'"*) return 0 ;; esac
     return 1
   }
+  startup_confirm_retry() {
+    local answer
+    while read -r -p "$1 [Y/n] " answer; do
+      case "$answer" in
+        ""|[Yy]|[Yy][Ee][Ss]) return 0 ;;
+        [Nn]|[Nn][Oo]) return 1 ;;
+        *) echo "Please answer yes or no." ;;
+      esac
+    done
+    return 1
+  }
   startup_onboarding() {
     printf "\nYour terminal. Let's get started.\n\n"
     echo "You need GitHub and Hetzner Cloud. Bring a domain or register one during setup."
@@ -158,7 +169,7 @@ if "$startup_onboard"; then
     while ! command -v gh >/dev/null 2>&1; do
       echo "Install GitHub CLI in another terminal: brew install gh"
       echo "Without Homebrew, get it from https://cli.github.com"
-      read -r -p "Press Return when ready (Ctrl-C to stop). "
+      startup_confirm_retry "Want to check for GitHub CLI again?" || return 1
     done
     if ! gh auth status -h github.com >/dev/null 2>&1; then
       gh auth login -h github.com -p https -s repo,workflow,read:packages,write:packages
@@ -175,7 +186,7 @@ if "$startup_onboard"; then
     printf "\n[2/3] Check this Mac\n"
     until "$startup_target" doctor; do
       echo "Complete the missing setup above in another terminal."
-      read -r -p "Press Return to check again (Ctrl-C to stop). "
+      startup_confirm_retry "Want to run the check again?" || return 1
     done
     printf "\n[3/3] Set up your Factory and first startup\n"
     # Factory onboarding owns its template pin, setup and startup output folder.

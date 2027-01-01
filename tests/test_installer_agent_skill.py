@@ -8,7 +8,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-INSTALLER = Path(__file__).resolve().parents[1] / 'frontend/public/install.sh'
+INSTALLER = Path(os.environ.get(
+    'STARTUP_INSTALLER', Path(__file__).resolve().parents[1] / 'frontend/public/install.sh'
+))
 
 # The downloaded uv installer drops a uv that "installs" the CLI stand-in below.
 CURL = '''
@@ -50,7 +52,13 @@ STARTUP = '''#!/bin/sh
 case "$1 $2" in
   "skills --help") [ "$FAKE_SKILLS" = 1 ] ;;
   "skills install") echo "Installed for claude"; mkdir -p "$HOME/.claude/skills/deploy-your-startup" ;;
-  "doctor "*) exit 0 ;;
+  "doctor "*)
+    if [ "${FAIL_FIRST_CHECK:-0}" = 1 ] && [ ! -f "$HOME/doctor-checked" ]; then
+      touch "$HOME/doctor-checked"
+      echo "Missing setup"
+      exit 1
+    fi
+    echo "Mac check passed" ;;
   "factory --help") [ "${FAKE_FACTORY:-1}" = 1 ] ;;
   "factory onboard") echo "FACTORY ONBOARDING STARTED"; exit "${FAKE_FACTORY_FAILURE:-0}" ;;
   "bootstrap "*) echo "UNEXPECTED DIRECT BOOTSTRAP"; exit 99 ;;
@@ -60,7 +68,7 @@ esac
 
 
 class InstallerAgentSkillTests(unittest.TestCase):
-    def install(self, *args, skills=True, agents=('.claude',), answers='', factory=True, factory_failure=False, gh='exit 0', existing_uv=False, install_failure=False, private_uv=False, corrupt=False):
+    def install(self, *args, skills=True, agents=('.claude',), answers='', factory=True, factory_failure=False, gh='exit 0', existing_uv=False, install_failure=False, private_uv=False, corrupt=False, fail_first_check=False):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             tools, home = root / 'tools', root / 'home'
@@ -122,7 +130,8 @@ cp "$FAKE_STARTUP" "$UV_TOOL_BIN_DIR/startup"
                 check=False, start_new_session=True, timeout=60,
                 env={**os.environ, 'HOME': str(home), 'SHELL': '/bin/bash',
                      'PATH': f'{tools}:{os.environ["PATH"]}',
-                     'FAIL_INSTALL': '1' if install_failure else '0', 'ANSWERS': answers, 'FAKE_STARTUP': str(fake), 'FAKE_SKILLS': '1' if skills else '0', 'FAKE_FACTORY': '1' if factory else '0', 'FAKE_FACTORY_FAILURE': '1' if factory_failure else '0'},
+                     'FAIL_INSTALL': '1' if install_failure else '0', 'ANSWERS': answers, 'FAKE_STARTUP': str(fake), 'FAKE_SKILLS': '1' if skills else '0', 'FAKE_FACTORY': '1' if factory else '0', 'FAKE_FACTORY_FAILURE': '1' if factory_failure else '0',
+                     'FAIL_FIRST_CHECK': '1' if fail_first_check else '0'},
             )
             self.assertFalse((home / 'executed').exists(), 'unverified script ran')
             installed = (home / '.claude/skills/deploy-your-startup').is_dir()
@@ -235,6 +244,24 @@ esac'''
         result, _ = self.install('--onboard', answers='\n', gh=gh)
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertNotIn('auth refresh', calls.read_text())
+
+    def test_onboarding_retries_a_failed_check_by_default(self):
+        # GIVEN the first check fails, WHEN accepting the default answer,
+        # THEN the check runs again and onboarding continues.
+        result, _ = self.install('--onboard', answers='\n', fail_first_check=True)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn('Want to run the check again? [Y/n]', result.stdout)
+        self.assertIn('Mac check passed', result.stdout)
+        self.assertIn('FACTORY ONBOARDING STARTED', result.stdout)
+
+    def test_onboarding_stops_when_a_retry_is_declined(self):
+        # GIVEN the first check fails, WHEN declining the retry,
+        # THEN onboarding stops before the next check or Factory setup.
+        result, _ = self.install('--onboard', answers='n\n', fail_first_check=True)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn('Want to run the check again? [Y/n]', result.stdout)
+        self.assertNotIn('Mac check passed', result.stdout)
+        self.assertNotIn('FACTORY ONBOARDING STARTED', result.stdout)
 
     def test_onboarding_lets_the_cli_ask_about_the_domain(self):
         # GIVEN guided onboarding for someone who may not own a domain yet,

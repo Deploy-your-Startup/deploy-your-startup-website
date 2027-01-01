@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { globSync, readFileSync, statSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 test("GIVEN the production build WHEN opening any page THEN its tab identifies the page without a long dash", () => {
   execFileSync("npm", ["run", "build"], { cwd: new URL("../", import.meta.url), stdio: "pipe" });
@@ -19,6 +20,23 @@ test("GIVEN the production build WHEN opening any page THEN its tab identifies t
       assert.doesNotMatch(title, /^Deploy Your Startup\s*(?:$|[|:·-])/i, `Lead with the page name in ${path}`);
     }
   }
+});
+
+test("GIVEN the built installer WHEN the Mac check fails THEN the terminal offers a retry", () => {
+  execFileSync("npm", ["run", "build"], { cwd: new URL("../", import.meta.url), stdio: "pipe" });
+  execFileSync("python3", [
+    "-m", "unittest",
+    "test_installer_agent_skill.InstallerAgentSkillTests.test_onboarding_retries_a_failed_check_by_default",
+    "test_installer_agent_skill.InstallerAgentSkillTests.test_onboarding_stops_when_a_retry_is_declined",
+  ], {
+    cwd: new URL("../../tests/", import.meta.url),
+    env: {
+      ...process.env,
+      PYTHONDONTWRITEBYTECODE: "1",
+      STARTUP_INSTALLER: fileURLToPath(new URL("../dist/install.sh", import.meta.url)),
+    },
+    stdio: "pipe",
+  });
 });
 
 test("GIVEN someone exploring the Factory WHEN the site builds THEN its overview distinguishes owner repos from shared foundations", () => {

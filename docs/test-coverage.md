@@ -30,7 +30,10 @@ Follow the [testing policy](testing-policy.md) when reporting completion.
 The installer process tests exercise the real shell installer in a pseudo-terminal
 and verify delegation to `startup factory onboard` after GitHub, doctor and the
 optional agent skill. The installed CLI/downloads remain boundary stand-ins in
-that suite. The CLI Factory integration tests separately exercise real Copier,
+that suite. `test_onboarding_retries_a_failed_check_by_default` and
+`test_onboarding_stops_when_a_retry_is_declined` exercise both retry outcomes
+in a pseudo-terminal, including against the built installer in `landing.test.mjs`.
+The CLI Factory integration tests separately exercise real Copier,
 Git, bootstrap, registry persistence, failure/resume and owner preservation.
 Browser checks verify the built get-started page and copyable command. These
 checks do not establish one continuous fresh-Mac-to-live-cloud deployment.
