@@ -12,7 +12,7 @@
     "brand": "node brand/export.mjs"
   },
   "dependencies": {
-    "astro": "^7.4.13"
+    "astro": "^7.5.4"
   },
   "overrides": {
     "svgo@4.1.0": {
